@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>日本人ランキング</title>
+<meta name="claude:search" content="質問に答えると、日本人1億2000万人の中で自分が何位かを推定し、このままだと5年後・10年後・20年後にどうなるかを占い風に予報するネタ診断ゲーム。順位が上がる開運アクション、ラッキーアイテムとラッキーカラーも出る。結果は画像とテキストでX（旧Twitter）やLINEにシェアできる。赤と白の日の丸モチーフ。">
+<meta name="share-url" content="https://claude.ai/artifact/CDqwY2cwFuGkqXHq6V2DMi">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+  --bg:light-dark(#fffaf3,#160b0d);--ink:light-dark(#1b1214,#fbeff0);--muted:light-dark(#6d5a5d,#c4a9ad);
+  --red:#d7263d;--red2:light-dark(#b01d31,#ff5068);--gold:#f2b134;--card:light-dark(#ffffff,#24141a);--line:light-dark(#ecd9d0,#3d2229);--gray:light-dark(#8a7a7c,#9c8589)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 "Zen Kaku Gothic New",system-ui,"Hiragino Sans",sans-serif;overflow-x:clip;min-height:100vh}
+h1,h2,.big{font-family:"Dela Gothic One","Zen Kaku Gothic New",sans-serif;font-weight:400;line-height:1.1;margin:0}
+button,.btn{font:inherit;cursor:pointer;border:0;border-radius:14px;min-height:48px;padding:12px 18px;color:inherit;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;font-weight:900}
+button:focus-visible,.btn:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.hidden{display:none!important}
+.wrap{max-width:760px;margin:0 auto;padding:20px 16px 48px}
+.go{background:var(--red);color:#fff;font-size:17px}
+.ghost{background:transparent;border:2px solid var(--line)}
+
+/* 表紙 */
+#start{background:var(--red);color:#fff;min-height:100vh;display:grid;place-items:center;text-align:center;padding:24px 16px}
+.sun{width:min(56vw,300px);aspect-ratio:1;border-radius:50%;background:#fff;color:var(--red);margin:0 auto 22px;display:grid;place-items:center;box-shadow:0 0 0 14px rgba(255,255,255,.18)}
+.sun span{font-family:"Dela Gothic One";font-size:clamp(17px,5.2vw,32px);line-height:1.2}
+#start h1{font-size:clamp(32px,8vw,52px)}
+#start p{margin:12px auto 26px;max-width:30em;opacity:.92}
+.modes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;max-width:460px;margin:0 auto}
+.modes button{background:#fff;color:var(--red);font-size:19px;min-height:76px;line-height:1.3;flex-direction:column;gap:0}
+.modes small{display:block;font-size:13px;color:#7a3340}
+.note{font-size:13px;opacity:.85;margin-top:22px}
+
+/* 質問 */
+.bar{height:10px;background:var(--line);border-radius:99px;overflow:hidden;margin:6px 0 22px}
+.bar i{display:block;height:100%;background:var(--red);transition:width .3s}
+.top{display:flex;justify-content:space-between;align-items:center;font-size:14px;color:var(--muted)}
+.top button{min-height:44px;padding:8px 12px;background:transparent;color:var(--muted)}
+.cat{display:inline-block;background:var(--red);color:#fff;border-radius:99px;padding:2px 12px;font-size:13px;font-weight:700}
+#qText{font-size:clamp(26px,6vw,36px);margin:12px 0 6px}
+#qSub{color:var(--muted);margin:0 0 18px}
+#opts{display:grid;gap:10px}
+#opts button{background:var(--card);border:2px solid var(--line);text-align:left;font-size:17px;font-weight:700;justify-content:flex-start;gap:12px}
+#opts button:hover{border-color:var(--red)}
+#opts button.on{border-color:var(--red);background:var(--red);color:#fff}
+#opts b{flex:none;width:30px;height:30px;border-radius:50%;background:var(--line);display:grid;place-items:center;font-size:14px}
+#opts button.on b{background:#fff;color:var(--red)}
+
+/* 結果 */
+.hero{background:var(--red);color:#fff;text-align:center;padding:34px 16px 30px}
+.hero .of{font-weight:700;opacity:.9}
+.rank{font-family:"Dela Gothic One";font-size:clamp(36px,10.5vw,88px);line-height:1;margin:8px 0;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.rank small{font-size:.4em}
+.pct{display:inline-block;background:#fff;color:var(--red);font-weight:900;border-radius:99px;padding:4px 16px;font-size:18px}
+.tier{margin-top:18px}
+.tier h2{font-size:clamp(28px,7vw,44px);color:var(--gold)}
+.tier p{margin:6px auto 0;max-width:32em}
+.hero .go{background:#fff;color:var(--red);margin-top:20px}
+h3{font-family:"Dela Gothic One";font-weight:400;font-size:clamp(22px,5vw,28px);margin:40px 0 12px;line-height:1.2}
+h3 small{display:block;font-family:"Zen Kaku Gothic New";font-size:14px;font-weight:700;color:var(--red2)}
+.rows{display:grid;gap:14px}
+.row .lab{display:flex;justify-content:space-between;font-weight:700;gap:10px}
+.row .lab span:last-child{color:var(--red2);white-space:nowrap}
+.track{height:16px;background:var(--line);border-radius:99px;overflow:hidden;margin-top:4px}
+.track i{display:block;height:100%;background:var(--red);border-radius:99px;transition:width 1s ease-out}
+.row.best .track i{background:var(--gold)}
+
+/* 未来予報 */
+.fc{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:14px 10px 6px}
+#chart{width:100%;height:250px;display:block}
+#chart text{font:700 13px "Zen Kaku Gothic New",sans-serif}
+.key{display:flex;gap:16px;flex-wrap:wrap;justify-content:center;font-size:14px;font-weight:700;padding:6px 0 8px}
+.key span::before{content:"";display:inline-block;width:18px;height:4px;border-radius:2px;vertical-align:middle;margin-right:6px;background:var(--gray)}
+.key span.up::before{background:var(--red)}
+.prophecy{font-size:17px;margin:16px 0 0}
+.prophecy b{color:var(--red2)}
+.prophecy p{margin:0 0 10px}
+.acts3{display:grid;gap:10px;counter-reset:a}
+.act{background:var(--card);border:2px solid var(--line);border-left:8px solid var(--red);border-radius:14px;padding:12px 14px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center}
+.act .c{font-size:13px;color:var(--muted);font-weight:700}
+.act .t{font-weight:700;grid-column:1}
+.act .g{grid-row:1/3;grid-column:2;font-family:"Dela Gothic One";color:var(--red2);font-size:18px;text-align:right;line-height:1.2}
+.act .g small{display:block;font-family:"Zen Kaku Gothic New";font-size:12px;color:var(--muted)}
+
+/* 占い */
+.omikuji{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:12px}
+.kuji{background:var(--red);color:#fff;border-radius:18px;text-align:center;padding:16px 10px;display:grid;place-items:center}
+.kuji .big{font-size:clamp(44px,12vw,72px);writing-mode:vertical-rl;letter-spacing:.1em}
+.kuji small{font-weight:700;font-size:13px}
+.lucky{display:grid;gap:10px}
+.lucky div{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:10px 14px}
+.lucky b{display:block;font-size:13px;color:var(--muted)}
+.lucky strong{font-size:18px}
+.sw{display:inline-block;width:18px;height:18px;border-radius:50%;vertical-align:-3px;margin-right:6px;border:1px solid var(--line)}
+
+/* シェア */
+.share{background:var(--red);color:#fff;margin-top:40px;padding:28px 16px 32px}
+.share .in{max-width:760px;margin:0 auto}
+.share h3{margin:0 0 6px;color:#fff}
+.share p{margin:0 0 14px;opacity:.92}
+.sgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.sgrid .btn,.sgrid button{background:#fff;color:#1b1214;font-size:16px}
+.sgrid .x{background:#000;color:#fff}
+.sgrid .line{background:#06c755;color:#fff}
+.sgrid .wide{grid-column:1/-1}
+#card{width:100%;max-width:400px;display:block;margin:18px auto 6px;border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.3)}
+.hint{font-size:13px;text-align:center;opacity:.9}
+#copied{text-align:center;font-weight:700;min-height:1.6em;margin-top:8px}
+#hist{display:grid;gap:6px;font-size:15px}
+#hist div{display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid var(--line);padding:6px 0}
+.disc{font-size:13px;color:var(--muted);margin-top:28px;text-align:center}
+@media(max-width:480px){.omikuji{grid-template-columns:minmax(0,1fr)}.kuji .big{writing-mode:horizontal-tb}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+
+<section id="start">
+  <div>
+    <div class="sun"><span>1億2000万人中<br>あなたは<br>何位？</span></div>
+    <h1>日本人ランキング</h1>
+    <p>学歴、年収、恋人、家族、将来性……。12問に答えると、日本人の中での今の順位と、このまま行った10年後・20年後の未来を占います。</p>
+    <div class="modes">
+      <button data-mode="student">学生<small>中学・高校・大学</small></button>
+      <button data-mode="adult">社会人<small>大人はこっち</small></button>
+    </div>
+    <p class="note">ネタ診断です。答えはこの端末から外に送られません。</p>
+  </div>
+</section>
+
+<section id="quiz" class="hidden">
+  <div class="wrap">
+    <div class="top"><button id="back">← 戻る</button><span id="count"></span></div>
+    <div class="bar"><i id="prog"></i></div>
+    <span class="cat" id="qCat"></span>
+    <h2 id="qText"></h2>
+    <p id="qSub"></p>
+    <div id="opts"></div>
+  </div>
+</section>
+
+<section id="result" class="hidden">
+  <div class="hero">
+    <div class="of">日本人 1億2000万人中、今のあなたは</div>
+    <div class="rank" id="rank">0<small>位</small></div>
+    <span class="pct" id="pct"></span>
+    <div class="tier"><h2 id="tier"></h2><p id="tierMsg"></p></div>
+    <a class="btn go" href="#share-area" id="toShare">結果をシェアする</a>
+  </div>
+
+  <div class="wrap">
+    <h3><small>未来予報</small>このままだと、あなたの順位はこうなる</h3>
+    <div class="fc">
+      <svg id="chart" role="img" aria-label="今から20年後までの順位の予報"></svg>
+      <div class="key"><span>このまま</span><span class="up">開運ルート</span></div>
+    </div>
+    <div class="prophecy" id="prophecy"></div>
+
+    <h3><small>開運アクション</small>こうすれば、もっと上に行ける</h3>
+    <div class="acts3" id="acts"></div>
+
+    <h3><small>人生みくじ</small>あなたの運勢</h3>
+    <div class="omikuji">
+      <div class="kuji"><div><small>これからの人生運</small><div class="big" id="kuji"></div></div></div>
+      <div class="lucky">
+        <div><b>ラッキーアイテム</b><strong id="lItem"></strong></div>
+        <div><b>ラッキーカラー</b><strong id="lColor"></strong></div>
+        <div><b>運気が上がる行動</b><strong id="lDo"></strong></div>
+      </div>
+    </div>
+
+    <h3><small>今のステータス</small>項目別の順位</h3>
+    <div class="rows" id="rows"></div>
+  </div>
+
+  <div class="share" id="share-area">
+    <div class="in">
+      <h3>結果をシェア</h3>
+      <p>画像を保存してから投稿すると、順位と未来予報がそのまま伝わります。</p>
+      <div class="sgrid">
+        <button class="wide" id="nativeShare">画像つきでシェア</button>
+        <a class="btn x" id="shX" target="_blank" rel="noopener">Xに投稿</a>
+        <a class="btn line" id="shLine" target="_blank" rel="noopener">LINEで送る</a>
+        <button id="copy">文章をコピー</button>
+        <button id="again">もう一度</button>
+      </div>
+      <div id="copied"></div>
+      <img id="card" alt="シェア用の結果画像">
+      <p class="hint" id="cardHint">画像を長押し（パソコンは右クリック）で保存できます</p>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <h3 id="histH" class="hidden">これまでの結果</h3>
+    <div id="hist"></div>
+    <p class="disc">順位も未来も、統計をざっくり参考にした遊びの推定です。人の価値は順位では決まりません。</p>
+  </div>
+</section>
+
+<script>
+{
+const N = 120000000;
+const TAG = '#日本人ランキング';
+// opts: [ラベル, その項目で下から何割の位置か]   tip: 開運アクション（なしなら変えられない項目）
+const COMMON = {
+  family: {cat:'恋愛・家族', q:'家族との仲は？', opts:[['ほぼ絶縁・不仲',.15],['ふつう',.5],['わりと仲良し',.75],['何でも話せる',.92]], tip:'家族に「ありがとう」を1日1回、言葉にして言う'},
+  friends:{cat:'人間関係', q:'本音で話せる友達は何人？', opts:[['0人',.12],['1〜2人',.38],['3〜5人',.62],['6〜10人',.82],['11人以上',.94]], tip:'月に1回、自分から誰かを誘ってごはんに行く'},
+  body:   {cat:'健康・見た目', q:'運動の習慣は？', opts:[['まったくしない',.28],['たまに動く',.5],['週1〜2回',.7],['ほぼ毎日',.9]], tip:'1日20分歩く。それだけで週3回の運動になる'},
+  looks:  {cat:'健康・見た目', q:'自分の見た目、正直何点？', sub:'自己評価でOK', opts:[['かなり自信ない',.18],['ちょっと自信ない',.38],['ふつう',.55],['わりとイケてる',.78],['顔面国宝',.95]], tip:'髪型・眉・肌・姿勢の4つを整える。顔より先に印象が変わる'},
+};
+const SETS = {
+  student: [
+    {cat:'学力', q:'通っている学校の偏差値は？', sub:'だいたいでOK。大学生は大学の偏差値', opts:[['〜40',.1],['41〜45',.27],['46〜50',.45],['51〜55',.62],['56〜60',.78],['61〜65',.89],['66〜70',.95],['71以上',.99]], tip:'次の進学先を1ランク上に設定して、模試の復習だけは必ずやる'},
+    {cat:'学力', q:'学校の中での成績は？', opts:[['下の方',.22],['真ん中くらい',.5],['上の方',.76],['学年トップクラス',.95]], tip:'テスト勉強を2週間前から、毎日30分だけ前倒しで始める'},
+    {cat:'才能', q:'部活・特技は？', opts:[['特になし',.3],['やってる',.5],['レギュラー・中心メンバー',.7],['県大会レベル',.86],['全国レベル',.98]], tip:'ひとつに絞って、毎日15分の自主練を3か月続ける'},
+    {cat:'恋愛・家族', q:'恋人は？', opts:[['いない（いたこともない）',.3],['いたことはある',.52],['いる',.8]], tip:'気になる人に、自分から1日1回話しかける'},
+    COMMON.family, COMMON.friends, COMMON.body, COMMON.looks,
+    {cat:'将来性', q:'将来の夢・目標は？', opts:[['特にない',.3],['なんとなくある',.5],['はっきり決まってる',.72],['決まってて努力中',.92]], tip:'「やってみたいこと」を10個書き出して、1つだけ本気で調べる'},
+    {cat:'将来性', q:'家での勉強時間（1日）は？', opts:[['ほぼゼロ',.25],['1時間くらい',.5],['2〜3時間',.76],['4時間以上',.94]], tip:'スマホを別の部屋に置いて、まず毎日+30分'},
+    {cat:'経済力', q:'今の貯金は？', sub:'お年玉・バイト代込み', opts:[['ほぼない',.2],['〜1万円',.38],['1〜5万円',.55],['5〜20万円',.75],['20万円以上',.92]], tip:'もらったお金の2割を、使う前に貯金に回す'},
+    {cat:'才能', q:'人に自慢できるスキルは？', sub:'プログラミング、絵、語学、資格など', opts:[['特にない',.3],['ちょっとできる',.52],['人に教えられる',.78],['賞や資格がある',.93]], tip:'無料の教材で、気になるスキルを1つ30日間だけ続ける'},
+  ],
+  adult: [
+    {cat:'学歴', q:'最終学歴は？', opts:[['中卒',.05],['高卒',.25],['専門・短大',.42],['大卒',.6],['MARCH・関関同立・地方国立',.78],['早慶・旧帝大',.93],['東大・京大・国公立医',.99]]},
+    {cat:'経済力', q:'年収（税込）は？', opts:[['収入なし',.05],['〜200万円',.17],['200〜300万円',.32],['300〜400万円',.47],['400〜500万円',.62],['500〜700万円',.78],['700〜1000万円',.9],['1000〜1500万円',.965],['1500〜3000万円',.99],['3000万円以上',.998]], tip:'転職サイトに登録して、自分の市場価値を一度測ってみる'},
+    {cat:'経済力', q:'貯金・資産は？', opts:[['ほぼゼロ',.15],['〜100万円',.3],['100〜500万円',.5],['500〜1000万円',.65],['1000〜3000万円',.8],['3000万〜1億円',.93],['1億円以上',.985]], tip:'給料日に手取りの1割を自動で積立に回す設定をする'},
+    {cat:'仕事', q:'今の働き方は？', opts:[['無職・休職中',.12],['アルバイト・パート',.27],['派遣・契約社員',.35],['専業主婦・主夫',.45],['正社員（中小企業）',.5],['公務員',.66],['正社員（大企業）',.76],['経営者・独立して成功',.87],['医師・弁護士などの士業',.95]], tip:'正社員登用・転職・副業のどれか1つに、今月中に手をつける'},
+    {cat:'仕事', q:'仕事のやりがいは？', opts:[['今すぐ辞めたい',.18],['ふつう',.5],['やりがいある',.78],['天職だと思う',.94]], tip:'今の仕事で「得意なこと」の割合を増やせないか、上司に相談する'},
+    {cat:'恋愛・家族', q:'パートナーは？', opts:[['恋人なし（欲しい）',.2],['恋人なし（今はいらない）',.4],['恋人あり',.62],['既婚',.74],['既婚・家庭円満',.9]], tip:'紹介・アプリ・趣味の集まりなど、出会いの場に月1回顔を出す'},
+    COMMON.family, COMMON.friends, COMMON.body, COMMON.looks,
+    {cat:'将来性', q:'年齢は？', sub:'若いほど伸びしろ扱いになります', opts:[['18〜24歳',.9],['25〜29歳',.8],['30代',.65],['40代',.48],['50代',.34],['60歳以上',.22]]},
+    {cat:'将来性', q:'勉強・自己投資は？', opts:[['していない',.28],['たまに',.5],['続けている',.76],['毎日がっつり',.93]], tip:'朝か夜の30分を「学ぶ時間」としてカレンダーに固定する'},
+  ],
+};
+const WEIGHT = {'学歴':1.2,'学力':1.2,'経済力':1.3,'仕事':1,'恋愛・家族':1,'人間関係':.8,'健康・見た目':.8,'将来性':1,'才能':1};
+// [弱いときの「このままだと」, 強いときのお告げ]
+const OMEN = {
+  '学力':['勉強から逃げ続けると、選べる進路がじわじわ減っていく暗示。','頭の良さが、将来の選択肢を何倍にも広げてくれる星回り。'],
+  '学歴':['学歴の壁に当たる場面が何度か来そう。ただし実力で越えられる壁です。','学歴という通行手形を持っている。使い方次第でさらに化ける。'],
+  '経済力':['お金の不安が、ずっと背中に張りついてくる暗示。','お金に困らない星の下にいる。守りを固めればさらに盤石。'],
+  '仕事':['「このままでいいのか」と思いながら働く日々が続きそう。','仕事運が強い。周りが勝手にあなたを引き上げる時期が来る。'],
+  '恋愛・家族':['気づけば休日を一人で過ごすのが当たり前になっている暗示。','大切な人が、人生いちばんの追い風になる。'],
+  '人間関係':['困ったときに頼れる人がいない、という場面が来るかも。','人に恵まれる相。いざという時、必ず誰かが助けてくれる。'],
+  '健康・見た目':['40代以降、体のガタが一気に来るタイプ。','見た目と体力が、年を取るほど武器になる。'],
+  '将来性':['今の順位から動かない「停滞の相」が出ています。','伸びる星。数年後には今の順位がまったく別物になる。'],
+  '才能':['得意なことが見つからないまま、器用貧乏で終わる暗示。','才能の芽が出ている。続けた人だけが花を咲かせる。'],
+};
+const TIERS = [
+  [.001,'国宝級','日本の上澄み中の上澄み。むしろ何者ですか。'],
+  [.01,'超エリート','100人いたらあなたが1位。周りから一目置かれているはず。'],
+  [.05,'上級国民','かなりの勝ち組。あとは油断だけが敵。'],
+  [.15,'勝ち組','クラスにいたら確実に目立つタイプ。'],
+  [.35,'上の中','平均をしっかり超えている。安定感のある人生。'],
+  [.6,'ザ・日本人','ど真ん中。いちばん人数の多い、いちばん普通の場所。'],
+  [.85,'伸びしろ王','ここから上がるだけ。逆転劇の主人公ポジション。'],
+  [1,'大器晩成型','今の順位は助走。本番はこれから。'],
+];
+const ITEMS = ['白いスニーカー','万年筆','観葉植物','腕時計','文庫本','水筒','手帳','イヤホン','ハンカチ','炭酸水','新しい枕','御守り'];
+const COLORS = [['朱色','#e0452b'],['金色','#d4a017'],['藍色','#1f3a7a'],['若草色','#7fb236'],['桜色','#f2a7b8'],['白','#ffffff'],['紫','#7a3e9d'],['黒','#111111']];
+const DOS = ['朝いちばんにカーテンを開ける','いつもと違う道で帰る','靴をみがく','寝る前にスマホを置く','誰かを1回ほめる','部屋の床に物を置かない','月に1冊本を読む','先延ばしにしている連絡を今日返す'];
+const YEARS = [0,5,10,20];
+
+// 正規分布
+const erf = x => { const t=1/(1+.3275911*Math.abs(x)); const y=1-(((((1.061405429*t-1.453152027)*t)+1.421413741)*t-.284496736)*t+.254829592)*t*Math.exp(-(x**2)); return x>=0?y:-y; };
+const cdf = z => .5*(1+erf(z/Math.SQRT2));
+const inv = p => {
+  const a=[-39.6968302866538,220.946098424521,-275.928510446969,138.357751867269,-30.6647980661472,2.50662827745924],
+        b=[-54.4760987982241,161.585836858041,-155.698979859887,66.8013118877197,-13.2806815528857],
+        c=[-.00778489400243029,-.322396458041136,-2.40075827716184,-2.54973253934373,4.37466414146497,2.93816398269878],
+        d=[.00778469570904146,.32246712907004,2.445134137143,3.75440866190742];
+  if(p<.02425){const q=Math.sqrt(-2*Math.log(p));return(((((c[0]*q+c[1])*q+c[2])*q+c[3])*q+c[4])*q+c[5])/((((d[0]*q+d[1])*q+d[2])*q+d[3])*q+1);}
+  if(p>.97575){const q=Math.sqrt(-2*Math.log(1-p));return-(((((c[0]*q+c[1])*q+c[2])*q+c[3])*q+c[4])*q+c[5])/((((d[0]*q+d[1])*q+d[2])*q+d[3])*q+1);}
+  const q=p-.5,r=q*q;return(((((a[0]*r+a[1])*r+a[2])*r+a[3])*r+a[4])*r+a[5])*q/(((((b[0]*r+b[1])*r+b[2])*r+b[3])*r+b[4])*r+1);
+};
+const clampZ = z => Math.max(-4.5, Math.min(4.5, z));
+const rankOf = z => Math.max(1, Math.ceil((1-cdf(z))*N));
+
+const $ = id => document.getElementById(id);
+const show = id => ['start','quiz','result'].forEach(s => $(s).classList.toggle('hidden', s!==id));
+const fmt = n => n.toLocaleString('ja-JP');
+const short = n => n < 10000 ? `${fmt(n)}位` : n < 1e8 ? `${fmt(Math.round(n/1e4))}万位` : `${(n/1e8).toFixed(1)}億位`;
+const topPct = t => t<.001 ? (t*100).toFixed(3) : t<.01 ? (t*100).toFixed(2) : t<.1 ? (t*100).toFixed(1) : Math.round(t*100);
+const hash = s => [...s].reduce((h,c) => (h*31 + c.charCodeAt(0)) >>> 0, 7);
+
+let mode, qs, i, ans, res;
+
+function ask(){
+  const q = qs[i];
+  $('count').textContent = `${i+1} / ${qs.length}`;
+  $('prog').style.width = `${i/qs.length*100}%`;
+  $('qCat').textContent = q.cat;
+  $('qText').textContent = q.q;
+  $('qSub').textContent = q.sub || '';
+  $('opts').innerHTML = q.opts.map((o,k) => `<button data-k="${k}" class="${ans[i]===k?'on':''}"><b>${k+1}</b>${o[0]}</button>`).join('');
+  window.scrollTo(0,0);
+}
+
+// 回答 → 今のz、項目ごとの位置、伸びる勢い
+function score(a){
+  const cats = {};
+  qs.forEach((q,k) => { (cats[q.cat] ||= []).push(inv(q.opts[a[k]][1])); });
+  const list = Object.entries(cats).map(([name,zs]) => { const z = zs.reduce((s,v)=>s+v,0)/zs.length; return {name, z, top: 1-cdf(z)}; });
+  const get = n => (list.find(c => c.name===n) || {z:0}).z;
+  let sw=0, sz=0;
+  list.forEach(c => { const w=WEIGHT[c.name]||1; sw+=w; sz+=w*c.z; });
+  // 平均すると真ん中に寄るので広げる
+  const z = clampZ(sz/sw*1.6);
+  // 勢い：将来性・健康・人間関係が良いほど上がり、悪いほど下がる（1年あたり）
+  const m = (.5*get('将来性') + .25*get('健康・見た目') + .25*get('人間関係')) * .05;
+  return {z, m, list, path: YEARS.map(y => clampZ(z + m*y*(1 - y/60)))};
+}
+
+function finish(){
+  const base = score(ans);
+  // 開運アクション：変えられる回答を1段上げたときに順位がどれだけ上がるか
+  const acts = qs.map((q,k) => {
+    if (!q.tip || ans[k] >= q.opts.length-1) return null;
+    const a = [...ans]; a[k]++;
+    const s = score(a);
+    return {k, q, gain: rankOf(base.path[2]) - rankOf(s.path[2])};
+  }).filter(x => x && x.gain > 0).sort((x,y) => y.gain - x.gain).slice(0,3);
+  const better = [...ans]; acts.forEach(x => better[x.k]++);
+  const up = score(better);
+  res = {base, up, acts, rank: rankOf(base.z), top: 1-cdf(base.z)};
+  render();
+}
+
+function render(){
+  const {base, up, acts, rank, top} = res;
+  const [, tName, tMsg] = TIERS.find(t => top <= t[0]);
+  res.tier = tName;
+  show('result'); window.scrollTo(0,0);
+  $('pct').textContent = `上位 ${topPct(top)}%`;
+  $('tier').textContent = tName;
+  $('tierMsg').textContent = tMsg;
+
+  const sorted = [...base.list].sort((a,b) => a.top-b.top);
+  $('rows').innerHTML = sorted.map((c,k) => `<div class="row${k===0?' best':''}"><div class="lab"><span>${c.name}</span><span>上位 ${topPct(c.top)}%</span></div><div class="track"><i style="width:0" data-w="${(1-c.top)*100}"></i></div></div>`).join('');
+  requestAnimationFrame(() => requestAnimationFrame(() => document.querySelectorAll('.track i').forEach(el => el.style.width = el.dataset.w+'%')));
+
+  // このままだと…
+  const r = base.path.map(rankOf), g = up.path.map(rankOf);
+  const d = base.path[2] - base.z;
+  const trend = d > .25 ? 'ぐんぐん上がっていく上昇運。' : d > .05 ? 'ゆっくりだけど、確実に上がっていきます。' : d > -.05 ? '良くも悪くも、ほぼ横ばい。' : 'じわじわ順位が下がっていく「下り坂の相」が出ています。';
+  const weak = sorted.filter(c => c.top > .5).reverse().slice(0,2);
+  const strong = sorted[0];
+  $('prophecy').innerHTML = [
+    `<p>このままだと、<b>5年後は${short(r[1])}</b>、<b>10年後は${short(r[2])}</b>、<b>20年後は${short(r[3])}</b>。${trend}</p>`,
+    weak.length ? `<p>${weak.map(c => `【${c.name}】${OMEN[c.name][0]}`).join('<br>')}</p>` : '',
+    strong.top < .3 ? `<p>【${strong.name}】${OMEN[strong.name][1]}</p>` : '',
+    acts.length ? `<p>でも大丈夫。下の${acts.length}つをやれば、<b>10年後は${short(g[2])}</b>まで上がる未来が見えています。</p>` : `<p>もう伸ばせるところがほとんどありません。あとはこの順位を守るだけ。</p>`,
+  ].join('');
+  $('acts').innerHTML = acts.map(x => `<div class="act"><span class="c">${x.q.cat}</span><span class="t">${x.q.tip}</span><span class="g">+${short(x.gain).replace('位','')}<small>10年後の順位アップ</small></span></div>`).join('') || '<p>開運アクションはありません。今のままで十分です。</p>';
+  draw();
+
+  // 人生みくじ
+  const h = hash(mode + ans.join(''));
+  const kuji = d > .4 ? '大吉' : d > .2 ? '吉' : d > .05 ? '中吉' : d > -.05 ? '小吉' : d > -.2 ? '末吉' : '凶';
+  res.kuji = kuji;
+  $('kuji').textContent = kuji;
+  $('lItem').textContent = ITEMS[h % ITEMS.length];
+  const col = COLORS[(h >>> 4) % COLORS.length];
+  $('lColor').innerHTML = `<span class="sw" style="background:${col[1]}"></span>${col[0]}`;
+  $('lDo').textContent = DOS[(h >>> 8) % DOS.length];
+
+  // 順位のカウントダウン演出
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const t0 = performance.now(), dur = reduce ? 0 : 1800;
+  const tick = now => {
+    const p = dur ? Math.min(1,(now-t0)/dur) : 1, e = 1-(1-p)**4;
+    $('rank').innerHTML = `${fmt(Math.round(N - (N - rank)*e))}<small>位</small>`;
+    if (p<1) requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
+
+  res.text = `【日本人ランキング】\n1億2000万人中 ${fmt(rank)}位（上位${topPct(top)}%）称号「${tName}」\nこのままだと10年後は${short(r[2])}\n開運ルートなら${short(g[2])}\n人生運：${kuji}`;
+  const url = shareUrl();
+  const full = `${res.text}\n${TAG}${url ? '\n'+url : ''}`;
+  $('shX').href = `https://x.com/intent/post?text=${encodeURIComponent(full)}`;
+  $('shLine').href = `https://line.me/R/share?text=${encodeURIComponent(full)}`;
+  res.full = full;
+  makeCard(r, g);
+  save({at: Date.now(), mode, rank, tier: tName});
+}
+
+function shareUrl(){
+  const m = document.querySelector('meta[name=share-url]').content;
+  if (m) return m;
+  return /^https?:/.test(location.protocol) && !/claudeusercontent|claude\.ai/.test(location.host) ? location.origin + location.pathname : '';
+}
+
+// 未来予報のグラフ
+const ro = new ResizeObserver(() => res && draw());
+ro.observe($('chart'));
+function draw(){
+  const svg = $('chart'), W = svg.clientWidth, H = 250, px = 36, pt = 30, pb = 34;
+  if (!W) return;
+  const all = [...res.base.path, ...res.up.path];
+  const lo = Math.min(...all) - .25, hi = Math.max(...all) + .25;
+  const X = k => px + (W - px*2) * k / (YEARS.length-1);
+  const Y = z => pt + (H - pt - pb) * (hi - z) / (hi - lo);
+  const css = getComputedStyle(document.body);
+  const red = css.getPropertyValue('--red2').trim() || '#d7263d', gray = css.getPropertyValue('--gray').trim() || '#888', ink = css.getPropertyValue('--muted').trim();
+  const line = (p, c, dash) => `<polyline points="${p.map((z,k)=>`${X(k)},${Y(z)}`).join(' ')}" fill="none" stroke="${c}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" ${dash?'stroke-dasharray="2 8"':''}/>`
+    + p.map((z,k)=>`<circle cx="${X(k)}" cy="${Y(z)}" r="6" fill="${c}"/>`).join('');
+  const labels = (p, c, dy) => p.map((z,k) => k===0 && dy>0 ? '' : `<text x="${X(k)}" y="${Y(z)+dy}" fill="${c}" text-anchor="${k===0?'start':k===YEARS.length-1?'end':'middle'}">${short(rankOf(z))}</text>`).join('');
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  svg.innerHTML =
+    YEARS.map((y,k) => `<text x="${X(k)}" y="${H-8}" fill="${ink}" text-anchor="${k===0?'start':k===YEARS.length-1?'end':'middle'}">${y?y+'年後':'今'}</text>`).join('')
+    + line(res.base.path, gray, true) + line(res.up.path, red, false)
+    + labels(res.up.path, red, -14) + labels(res.base.path, gray, 24);
+}
+
+// シェア用画像（1080×1350）
+async function makeCard(r, g){
+  try { await document.fonts.ready; } catch {}
+  const c = document.createElement('canvas'); c.width = 1080; c.height = 1350;
+  const x = c.getContext('2d'), F = '"Dela Gothic One","Zen Kaku Gothic New",sans-serif', B = '"Zen Kaku Gothic New",sans-serif';
+  x.fillStyle = '#d7263d'; x.fillRect(0,0,1080,1350);
+  x.fillStyle = 'rgba(255,255,255,.12)'; x.beginPath(); x.arc(540,470,400,0,7); x.fill();
+  x.fillStyle = '#fff'; x.beginPath(); x.arc(540,470,350,0,7); x.fill();
+  x.textAlign = 'center';
+  x.fillStyle = '#fff'; x.font = `56px ${F}`; x.fillText('日本人ランキング', 540, 96);
+  x.fillStyle = '#7a3340'; x.font = `700 40px ${B}`; x.fillText('1億2000万人中', 540, 330);
+  x.fillStyle = '#d7263d';
+  const s = fmt(res.rank); let fs = 150; x.font = `${fs}px ${F}`;
+  while (x.measureText(s).width > 600 && fs > 60) x.font = `${fs -= 6}px ${F}`;
+  x.fillText(s, 540, 470 + fs*.3);
+  x.font = `60px ${F}`; x.fillText('位', 540, 600);
+  x.font = `900 44px ${B}`; x.fillText(`上位 ${topPct(res.top)}%`, 540, 680);
+  x.fillStyle = '#f2b134'; x.font = `84px ${F}`; x.fillText(res.tier, 540, 950);
+  x.fillStyle = '#fff'; x.font = `700 42px ${B}`;
+  x.fillText(`このままだと10年後 ${short(r[2])}`, 540, 1050);
+  x.fillText(`開運ルートなら ${short(g[2])}`, 540, 1112);
+  x.font = `700 40px ${B}`; x.fillText(`人生運：${res.kuji}`, 540, 1180);
+  x.globalAlpha = .85; x.font = `700 34px ${B}`; x.fillText(`${TAG}  あなたは何位？`, 540, 1290); x.globalAlpha = 1;
+  $('card').src = c.toDataURL('image/png');
+  c.toBlob(b => { res.blob = b; });
+}
+
+const KEY = 'jp-rank-history';
+function load(){ try { return JSON.parse(localStorage.getItem(KEY)) || []; } catch { return []; } }
+function save(rec){
+  const h = [rec, ...load()].slice(0,10);
+  try { localStorage.setItem(KEY, JSON.stringify(h)); } catch {}
+  $('histH').classList.toggle('hidden', h.length<2);
+  $('hist').innerHTML = h.length<2 ? '' : h.map(x => { const d=new Date(x.at); return `<div><span>${d.getMonth()+1}/${d.getDate()} ${x.mode==='student'?'学生':'社会人'}・${x.tier}</span><b>${fmt(x.rank)}位</b></div>`; }).join('');
+}
+
+document.querySelectorAll('.modes button').forEach(b => b.onclick = () => {
+  mode = b.dataset.mode; qs = SETS[mode]; i = 0; ans = [];
+  show('quiz'); ask();
+});
+$('opts').onclick = e => {
+  const b = e.target.closest('button'); if (!b) return;
+  ans[i] = +b.dataset.k; b.classList.add('on');
+  setTimeout(() => { if (++i < qs.length) ask(); else finish(); }, 180);
+};
+$('back').onclick = () => { if (i>0) { i--; ask(); } else show('start'); };
+document.addEventListener('keydown', e => {
+  if ($('quiz').classList.contains('hidden')) return;
+  const k = +e.key; if (k>=1 && k<=qs[i].opts.length) $('opts').children[k-1].click();
+});
+$('toShare').onclick = e => { e.preventDefault(); $('share-area').scrollIntoView({behavior:'smooth'}); };
+$('again').onclick = () => show('start');
+$('copy').onclick = async () => {
+  try { await navigator.clipboard.writeText(res.full); $('copied').textContent = 'コピーしました。好きなSNSに貼りつけてください'; }
+  catch { $('copied').textContent = 'コピーできませんでした'; }
+};
+$('nativeShare').onclick = async () => {
+  try {
+    const file = res.blob && new File([res.blob], 'nihon-rank.png', {type:'image/png'});
+    const data = {text: res.full};
+    if (file && navigator.canShare && navigator.canShare({files:[file]})) data.files = [file];
+    await navigator.share(data);
+  } catch (err) {
+    if (err && err.name === 'AbortError') return;
+    $('copied').textContent = 'この画面では直接シェアできません。画像を長押しで保存して、Xか LINE のボタンから投稿してください';
+  }
+};
+if (!navigator.share) $('nativeShare').classList.add('hidden');
+}
+</script>
+</body>
+</html>
