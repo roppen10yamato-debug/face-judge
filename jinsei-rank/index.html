@@ -439,7 +439,10 @@ function finish(){
     return {k, q, gain: rankOf(base.path[2]) - rankOf(score(zsOf(a)).path[2])};
   }).filter(x => x && x.gain > 0).sort((x,y) => y.gain - x.gain).slice(0,3);
   const better = [...ans]; acts.forEach(x => better[x.k]++);
-  res = {base, up: score(zsOf(better)), acts, items, rank, top: 1-cdf(base.z)};
+  const up = score(zsOf(better));
+  // 開運ルートは「今」からスタートして、5年かけて効いてくる
+  up.path = up.path.map((z,k) => { const w = Math.min(1, YEARS[k]/5); return z*w + base.path[k]*(1-w); });
+  res = {base, up, acts, items, rank, top: 1-cdf(base.z)};
 }
 
 // 査定中の演出
@@ -561,7 +564,7 @@ function draw(){
   const anchor = k => k===0 ? 'start' : k===YEARS.length-1 ? 'end' : 'middle';
   const line = (p, c, dash) => `<polyline points="${p.map((z,k)=>`${X(k)},${Y(z)}`).join(' ')}" fill="none" stroke="${c}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" ${dash?'stroke-dasharray="2 8"':''}/>`
     + p.map((z,k)=>`<circle cx="${X(k)}" cy="${Y(z)}" r="6" fill="${c}"/>`).join('');
-  const labels = (p, c, dy) => p.map((z,k) => k===0 && dy>0 ? '' : `<text x="${X(k)}" y="${Y(z)+dy}" fill="${c}" text-anchor="${anchor(k)}">${short(rankOf(z))}</text>`).join('');
+  const labels = (p, c, dy) => p.map((z,k) => k===0 && dy<0 ? '' : `<text x="${X(k)}" y="${Y(z)+dy}" fill="${c}" text-anchor="${anchor(k)}">${short(rankOf(z))}</text>`).join('');
   svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
   svg.innerHTML =
     YEARS.map((y,k) => `<text x="${X(k)}" y="${H-8}" fill="${ink}" text-anchor="${anchor(k)}">${y?y+'年後':'今'}</text>`).join('')
