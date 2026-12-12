@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>顔面ジャッジ</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- 入室画面 -->
+<section id="entry" class="screen">
+  <div class="card entry-card">
+    <h1>顔面ジャッジ</h1>
+    <p class="tagline">見た目は、何点ですか？　見知らぬ人たちが60秒であなたを採点します。</p>
+    <label class="field">ニックネーム
+      <input id="nameInput" maxlength="12" placeholder="12文字まで" autocomplete="off">
+    </label>
+    <div class="rules">
+      <p><b>ルール</b></p>
+      <ul>
+        <li>18歳以上の方のみ参加できます。</li>
+        <li>映像は保存されません。録画・スクショ・SNSへの転載は禁止です。</li>
+        <li>出演は希望した人だけ。出演者はいつでも途中でやめられます。</li>
+        <li>誹謗中傷はNGワードで自動的に伏せ字になります。</li>
+        <li>点数はあなたの価値を決めるものではありません。</li>
+      </ul>
+    </div>
+    <label class="check"><input type="checkbox" id="ageCheck"> 18歳以上で、上のルールに同意します</label>
+    <button id="enterBtn" class="primary" disabled>入室する</button>
+  </div>
+</section>
+
+<!-- メイン画面 -->
+<section id="main" class="screen hidden">
+  <header class="topbar">
+    <span class="logo">顔面ジャッジ</span>
+    <span id="roomLabel" class="muted"></span>
+    <span class="spacer"></span>
+    <span id="viewerCount" class="pill">👀 0</span>
+    <button id="rankingBtn" class="ghost">🏆 ランキング</button>
+  </header>
+
+  <div class="layout">
+    <div class="stage-col">
+      <div class="stage">
+        <video id="stageVideo" autoplay playsinline disablepictureinpicture controlslist="nodownload noremoteplayback"></video>
+        <div id="stageIdle" class="stage-overlay">
+          <div class="big">次の出演者を待っています</div>
+          <div id="idleHint" class="muted"></div>
+        </div>
+        <div id="stageTop" class="stage-top hidden">
+          <span class="live">● LIVE</span>
+          <span id="perfName" class="perf-name"></span>
+          <span class="spacer"></span>
+          <span id="voteProgress" class="pill"></span>
+        </div>
+        <div id="timerBar" class="timer-bar"><div id="timerFill"></div></div>
+        <div id="timerText" class="timer-text hidden"></div>
+        <button id="unmuteBtn" class="ghost unmute hidden">🔈 タップで音声オン</button>
+
+        <!-- 結果 -->
+        <div id="resultOverlay" class="result hidden">
+          <div class="result-name" id="resName"></div>
+          <div class="result-score"><span id="resAvg">0</span><small>点</small></div>
+          <div class="result-meta" id="resMeta"></div>
+          <div class="spread">
+            <div class="spread-line" id="spreadLine"></div>
+            <div class="spread-labels"><span>0</span><span>50</span><span>100</span></div>
+            <div class="spread-note" id="spreadNote"></div>
+          </div>
+          <ul class="comments" id="resComments"></ul>
+          <div class="result-rank" id="resRank"></div>
+        </div>
+      </div>
+
+      <!-- 審査員パネル -->
+      <div id="judgePanel" class="card judge hidden">
+        <div class="judge-head">あなたは<b>審査員</b>に選ばれました（匿名）</div>
+        <div class="score-row">
+          <input type="range" id="scoreRange" min="0" max="100" value="50">
+          <output id="scoreOut">50</output>
+        </div>
+        <div class="comment-row">
+          <input id="commentInput" maxlength="40" placeholder="ひとこと感想（40文字まで・任意）" autocomplete="off">
+          <button id="voteBtn" class="primary">採点する</button>
+        </div>
+        <div class="quick" id="quickComments"></div>
+        <div id="voteStatus" class="muted small"></div>
+      </div>
+
+      <!-- 出演者パネル -->
+      <div id="performerPanel" class="card hidden">
+        <div class="judge-head">あなたは<b>出演中</b>です。カメラに顔を映してください。</div>
+        <button id="quitBtn" class="danger">出演をやめる（ランキングには載りません）</button>
+      </div>
+
+      <!-- 観客パネル -->
+      <div id="watchPanel" class="card hidden">
+        <div class="muted">観戦中です。審査員が採点しています…</div>
+      </div>
+    </div>
+
+    <aside class="side-col">
+      <div class="card">
+        <h3>出演する</h3>
+        <p class="muted small">自分の顔を評価してほしい人だけが出演します。順番が来ると60秒間、全員に映像が配信されます。</p>
+        <video id="preview" class="preview hidden" autoplay playsinline muted></video>
+        <label class="check small"><input type="checkbox" id="rankOptIn" checked> 結果をランキングに載せる（ニックネームと点数のみ）</label>
+        <button id="queueBtn" class="primary">出演の列に並ぶ</button>
+        <button id="leaveQueueBtn" class="ghost hidden">列から抜ける</button>
+        <div id="queueMsg" class="muted small"></div>
+      </div>
+      <div class="card">
+        <h3>出演待ち</h3>
+        <ol id="queueList" class="queue"></ol>
+      </div>
+      <div class="card">
+        <h3>🏆 TOP 5</h3>
+        <ol id="miniRanking" class="mini-rank"></ol>
+      </div>
+    </aside>
+  </div>
+</section>
+
+<!-- ランキング -->
+<div id="rankingModal" class="modal hidden">
+  <div class="card modal-card">
+    <div class="modal-head"><h2>🏆 出演者ランキング</h2><button id="closeRanking" class="ghost">✕</button></div>
+    <table class="rank-table">
+      <thead><tr><th>順位</th><th>名前</th><th>平均点</th><th>審査員</th><th>日時</th></tr></thead>
+      <tbody id="rankingBody"></tbody>
+    </table>
+  </div>
+</div>
+
+<div id="toast" class="toast hidden"></div>
+
+<script src="/socket.io/socket.io.js"></script>
+<script src="client.js"></script>
+</body>
+</html>
