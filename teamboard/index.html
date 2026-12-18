@@ -352,6 +352,16 @@ main{padding:20px 16px 60px}
 .cd.tod .dn{background:var(--acc);color:#fff;border-radius:99px;padding:0 7px;align-self:flex-start}
 .chip{font-size:12.5px;padding:2px 6px;border-radius:6px;background:color-mix(in srgb,var(--c) 16%,transparent);color:var(--ink);border-left:3px solid var(--c);overflow:hidden;white-space:nowrap;text-overflow:ellipsis;text-align:left;cursor:pointer}
 .chip.dn2{opacity:.5;text-decoration:line-through}
+.cd.sel{box-shadow:inset 0 0 0 3px var(--acc)}
+.cday{margin-top:14px;background:var(--pn);border:1px solid var(--ln);border-radius:var(--r);padding:14px;scroll-margin-top:calc(70px + var(--sat))}
+.cdh{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.cdh h3{font-size:18px;flex:1;min-width:200px}
+.cdr{display:flex;gap:10px;align-items:flex-start;padding:12px 4px;border-top:1px solid var(--ln);cursor:pointer}
+.cdr:hover{background:var(--pn2)}
+.cdr.done b{text-decoration:line-through;color:var(--mut)}
+.cdt{display:flex;flex-direction:column;gap:4px;flex:1}
+.cdt b{font-size:16px;line-height:1.4;word-break:break-word}
+.cdd{white-space:pre-wrap}
 @media(max-width:640px){.cd{min-height:78px;padding:3px}.chip{font-size:11px;padding:1px 3px}}
 .tl{background:var(--pn);border:1px solid var(--ln);border-radius:var(--r);padding:12px}
 .tlr{display:grid;grid-template-columns:minmax(0,32%) minmax(0,1fr);gap:10px;align-items:center;padding:5px 0;border-bottom:1px solid var(--ln)}
@@ -371,7 +381,7 @@ main{padding:20px 16px 60px}
     <div class="seg"><button type="button" data-cal="month">月</button><button type="button" data-cal="tl">タイムライン</button></div>
   </div>
   <div id="cal"></div>
-  <p class="sm mut">日付をクリックすると、その日を期限にしたタスクをすぐ追加できます。</p>
+  <p class="sm mut">日付を押すと、その日が期限のタスクが下に一覧で出ます。タスクを押すと中身が開きます。</p>
 </section>
 
 <style>
@@ -726,8 +736,9 @@ function vList(){const fc=fcount();let ts=filt(Object.values(S.tasks));if(!S.f.d
 
 function vCal(){$$('[data-cal]').forEach(b=>b.classList.toggle('on',b.dataset.cal===S.cal));const ts=filt(Object.values(S.tasks));
  if(S.cal==='month'){const[y,m]=S.month.split('-').map(Number);$('#calT').textContent=`${y}年${m}月`;const first=new Date(y,m-1,1);const st=new Date(first);st.setDate(1-first.getDay());const by={};ts.forEach(t=>{if(t.due)(by[t.due]=by[t.due]||[]).push(t)});let h='日月火水木金土'.split('').map(d=>`<div class="wd">${d}</div>`).join('');
-  for(let i=0;i<42;i++){const d=new Date(st);d.setDate(st.getDate()+i);const k=ds(d),list=(by[k]||[]).sort(sorters.pri);h+=`<div class="cd${d.getMonth()!==m-1?' out':''}${k===today()?' tod':''}" data-day="${k}"><span class="dn">${d.getDate()}</span>${list.slice(0,3).map(t=>`<div class="chip${t.status==='done'?' dn2':''}" style="--c:${PRI[t.priority||3][1]}" data-open="${esc(t.id)}">${esc(t.title)}</div>`).join('')}${list.length>3?`<span class="sm mut">+${list.length-3}件</span>`:''}</div>`}
-  $('#cal').innerHTML=`<div class="cal">${h}</div>`}
+  for(let i=0;i<42;i++){const d=new Date(st);d.setDate(st.getDate()+i);const k=ds(d),list=(by[k]||[]).sort(sorters.pri);h+=`<div class="cd${d.getMonth()!==m-1?' out':''}${k===today()?' tod':''}${k===(S.calDay||today())?' sel':''}" data-day="${k}"><span class="dn">${d.getDate()}</span>${list.slice(0,3).map(t=>`<div class="chip${t.status==='done'?' dn2':''}" style="--c:${PRI[t.priority||3][1]}" data-open="${esc(t.id)}">${esc(t.title)}</div>`).join('')}${list.length>3?`<span class="sm mut">+${list.length-3}件</span>`:''}</div>`}
+  const sd=S.calDay||today(),dl=(by[sd]||[]).slice().sort((a,b)=>(a.status==='done')-(b.status==='done')||sorters.pri(a,b)),sdd=pd(sd);
+  $('#cal').innerHTML=`<div class="cal">${h}</div><div class="cday" id="cday"><div class="cdh"><h3>${sdd.getMonth()+1}月${sdd.getDate()}日（${'日月火水木金土'[sdd.getDay()]}）が期限のタスク <span class="sm mut">${dl.length}件</span></h3><button type="button" class="pri" data-addday="${sd}">＋ この日に追加</button></div>${dl.length?dl.map(t=>`<div class="cdr${t.status==='done'?' done':''}" data-open="${esc(t.id)}">${prPill(t.priority)}<div class="cdt"><b>${esc(t.title)}</b><span class="sm mut">${stPill(t.status)} ${AS(t).length?'担当：'+esc(names(AS(t))):'担当：まだ決まっていない'}${(t.tags||[]).map(x=>' #'+esc(x)).join('')}</span>${t.desc?`<span class="sm mut cdd">${esc(t.desc.slice(0,120))}</span>`:''}</div></div>`).join(''):'<div class="empty">この日が期限のタスクはありません</div>'}</div>`}
  else{const d0=new Date();d0.setDate(d0.getDate()-((d0.getDay()+6)%7));const base=addD(ds(d0),(+S.tlOff||0)*7),N=35,end=addD(base,N-1);$('#calT').textContent=`${md(base)} 〜 ${md(end)}`;
   const rows=ts.filter(t=>t.status!=='done'&&(t.due||t.start)).map(t=>({t,a:t.start||t.due,b:t.due||t.start})).filter(r=>r.b>=base&&r.a<=end).sort((x,y)=>x.a.localeCompare(y.a));
   const idx=s=>Math.round((pd(s)-pd(base))/864e5);const ti=idx(today());
@@ -909,10 +920,12 @@ document.addEventListener('click',e=>{const t=e.target;
  const rel=t.closest('[data-release]');if(rel){release(rel.dataset.release);return}
  const ac=t.closest('[data-addcol]');if(ac){openAdd({status:ac.dataset.addcol});return}
  if(t.closest('select.cs'))return;
+ if(innerWidth<700&&t.closest('.cal .chip')){const d=t.closest('[data-day]');if(d){S.calDay=d.dataset.day;render();setTimeout(()=>$('#cday')?.scrollIntoView({behavior:'smooth',block:'start'}),60);return}}
  const op=t.closest('[data-open]');if(op&&!t.closest('#dw')){openTask(op.dataset.open);return}
  const gt=t.closest('[data-gotopic]');if(gt){S.topic=gt.dataset.gotopic;closeTask();if(S.view!=='talk')location.hash='talk';else render();return}
  const nt=t.closest('[data-note]');if(nt){if(nDirty)saveNote();S.note=nt.dataset.note;nDirty=false;if(S.view!=='notes')location.hash='notes';else render();return}
- const dy=t.closest('[data-day]');if(dy){openAdd({due:dy.dataset.day});return}
+ const ad=t.closest('[data-addday]');if(ad){openAdd({due:ad.dataset.addday});return}
+ const dy=t.closest('[data-day]');if(dy){S.calDay=dy.dataset.day;render();if(innerWidth<900)setTimeout(()=>$('#cday')?.scrollIntoView({behavior:'smooth',block:'start'}),60);return}
  const cb=t.closest('[data-cal]');if(cb){S.cal=cb.dataset.cal;render();return}
  const fk=t.closest('#fileK [data-k]');if(fk){S.fk=fk.dataset.k;render();return}
  const tp=t.closest('[data-tpl]');if(tp){const[ti,bo]=TPL[tp.dataset.tpl];const id=nid(),now=Date.now();w('notes/'+id,()=>db.doc('notes/'+id).set({title:ti,body:bo,pinned:false,createdBy:S.me||'',updatedBy:S.me||'',createdAt:now,updatedAt:now})).then(()=>log(`ノート「${ti}」を作成`),()=>{});S.note=id;S.notes[id]={id,title:ti,body:bo,updatedAt:now,updatedBy:S.me};render();setTimeout(()=>$('#nB').focus(),60);return}
