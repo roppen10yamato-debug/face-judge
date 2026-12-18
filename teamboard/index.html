@@ -77,7 +77,7 @@ nav a i{font-style:normal;font-size:12px;background:var(--acc);color:#fff;border
 .login .row2{display:flex;gap:8px}.login .row2 button{flex:1}
 .login .ghost{color:#fff;border-color:#ffffff40}
 .login .msg{background:#ffffff14;border-radius:10px;padding:10px 12px;font-size:14px}
-.lo{background:transparent;color:#c3cbe2;border-color:#ffffff30;min-height:36px;padding:4px 12px;font-size:13px}
+.lo{gap:0;background:transparent;color:#c3cbe2;border-color:#ffffff30;min-height:36px;padding:4px 12px;font-size:13px}
 header{padding-top:max(18px,env(safe-area-inset-top))}
 </style>
 <div class="login" id="login" hidden>
@@ -210,7 +210,9 @@ main{padding:20px 16px 60px}
 .tc h4{font-size:15px;font-family:inherit;font-weight:700;line-height:1.4}
 .tc1,.tc2{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
 .tc2{font-size:13px;color:var(--mut)}
-.tc2 .av{width:26px;height:26px;font-size:12px;margin-left:auto}
+.tc2 .av{width:26px;height:26px;font-size:12px}
+.avs{display:inline-flex;flex:none}.avs .av+.av{margin-left:-7px;box-shadow:0 0 0 2px var(--pn)}
+.tc2 .avs{margin-left:auto}
 .due.od{color:var(--p1);font-weight:700}
 .due.td{color:var(--p2);font-weight:700}
 .meta{display:inline-flex;align-items:center;gap:3px}
@@ -287,7 +289,7 @@ main{padding:20px 16px 60px}
         <button type="button" data-pri="4" style="--c:var(--p4)">低</button>
       </div>
     </div>
-    <div class="fld"><span>だれがやる？</span><div class="chips" id="aWho"></div></div>
+    <div class="fld"><span>だれがやる？（何人でも選べます）</span><div class="chips" id="aWho"></div></div>
     <label>メモ（任意）<textarea id="aD" rows="2" placeholder="詳しいこと、参考リンクなど"></textarea></label>
     <div class="bt"><button type="button" id="aX">キャンセル</button><button class="pri" type="submit">追加する</button></div>
   </form>
@@ -552,11 +554,11 @@ main{padding:20px 16px 60px}
     <div class="fgd">
       <label>状態<select id="dSt"><option value="todo">未着手</option><option value="doing">作業中</option><option value="review">確認待ち</option><option value="done">完了</option></select></label>
       <label>重要度<select id="dPr"><option value="1">緊急</option><option value="2">高</option><option value="3">中</option><option value="4">低</option></select></label>
-      <label>担当<select id="dAs"></select></label>
       <label>開始日<input type="date" id="dS"></label>
       <label>期限<input type="date" id="dDu"></label>
       <label>タグ（カンマ区切り）<input id="dTg" placeholder="UI, バグ"></label>
     </div>
+    <div class="fld"><span>担当（何人でも選べます・もう一度押すと外れます）</span><div class="chips" id="dAs"></div></div>
     <label>詳細メモ<textarea id="dDe" rows="4" placeholder="やること、決まったこと、参考リンクなど"></textarea></label>
     <h4>チェックリスト <span class="pill" style="--c:var(--ok)" id="dCkP"></span></h4>
     <div class="cl" id="dCk"></div>
@@ -614,6 +616,9 @@ function err(e){if(e?.code==='invalid_argument'&&!S.roChecked){S.ro=true;S.roChe
 function dialog(title,body,okText='OK',danger=false){return new Promise(res=>{const w=document.createElement('div');w.className='dlg';w.innerHTML=`<form><h3>${esc(title)}</h3>${body}<div class="bt"><button type="button" data-c>キャンセル</button><button class="${danger?'danger':'pri'}">${esc(okText)}</button></div></form>`;$('#dlgs').append(w);const f=w.querySelector('form');const close=v=>{w.remove();res(v)};w.querySelector('[data-c]').onclick=()=>close(null);w.addEventListener('click',e=>{if(e.target===w)close(null)});f.onsubmit=e=>{e.preventDefault();const o={};f.querySelectorAll('[name]').forEach(i=>o[i.name]=i.value);close(o)};setTimeout(()=>f.querySelector('input,textarea')?.focus(),30)})}
 const confirmD=(t,ok='削除する')=>dialog(t,'<p class="mut" style="margin:0">この操作は元に戻せません。</p>',ok,true);
 const mem=id=>S.members[id];
+const AS=t=>Array.isArray(t.assignees)?t.assignees.filter(Boolean):(t.assignee?[t.assignee]:[]);
+const avs=ids=>`<span class="avs">${ids.map(i=>av(i)).join('')}</span>`;
+const names=ids=>ids.map(mname).join('・');
 const mname=id=>mem(id)?.name||(id?'不明なメンバー':'未割り当て');
 const av=(id,cls='av')=>{const m=mem(id);return `<span class="${cls}" style="background:${esc(m?.color||'#8892aa')}" title="${esc(mname(id))}">${esc((m?.name||'?').slice(0,1))}</span>`};
 const prPill=p=>{const x=PRI[p]||PRI[3];return `<span class="pill" style="--c:${x[1]}">${x[0]}</span>`};
@@ -623,23 +628,23 @@ const stPill=s=>{const x=ST.find(a=>a[0]===s)||ST[0];return `<span class="pill" 
 const Q={};
 function w(path,fn){if(!db){toast('保存先に接続できていません');return Promise.reject()}if(S.ro){toast('閲覧のみの権限です');return Promise.reject()}const p=(Q[path]||Promise.resolve()).catch(()=>{}).then(fn);Q[path]=p;p.catch(err);return p}
 function log(text,taskId,by){if(!db||S.ro)return;const id=nid();db.doc('activity/'+id).set({by:by||S.me||'',text,taskId:taskId||'',at:Date.now()}).catch(()=>{})}
-function createTask(o){const id=nid(),now=Date.now();const t={title:'新しいタスク',desc:'',status:'todo',priority:3,assignee:'',start:'',due:'',tags:[],check:[],comments:[],hist:[{by:S.me||'',text:'作成',at:now}],createdBy:S.me||'',createdAt:now,updatedBy:S.me||'',updatedAt:now,...o};w('tasks/'+id,()=>db.doc('tasks/'+id).set(t)).then(()=>log(`「${t.title}」を作成`,id),()=>{});return id}
+function createTask(o){const id=nid(),now=Date.now();const t={title:'新しいタスク',desc:'',status:'todo',priority:3,assignee:'',assignees:[],start:'',due:'',tags:[],check:[],comments:[],hist:[{by:S.me||'',text:'作成',at:now}],createdBy:S.me||'',createdAt:now,updatedBy:S.me||'',updatedAt:now,...o};w('tasks/'+id,()=>db.doc('tasks/'+id).set(t)).then(()=>log(`「${t.title}」を作成`,id),()=>{});return id}
 function upd(id,patch,h){const t=S.tasks[id];if(!t)return;const now=Date.now();const full={...patch,updatedAt:now,updatedBy:S.me||''};if(h)full.hist=[...(t.hist||[]),{by:S.me||'',text:h,at:now}].slice(-40);S.tasks[id]={...t,...full};render();w('tasks/'+id,()=>db.doc('tasks/'+id).update(full)).then(()=>{if(h)log(`「${t.title}」${h}`,id)},()=>{})}
-function setSt(id,st){const t=S.tasks[id];if(!t||t.status===st)return;const p={status:st},now=Date.now();if(st==='doing'){p.startedBy=S.me||'';p.startedAt=now;if(!t.assignee)p.assignee=S.me||''}if(st==='done'){p.doneBy=S.me||'';p.doneAt=now}else if(t.status==='done'){p.doneBy='';p.doneAt=0}upd(id,p,`を「${STN[st]}」に変更`)}
+function setSt(id,st){const t=S.tasks[id];if(!t||t.status===st)return;const p={status:st},now=Date.now();if(st==='doing'){p.startedBy=S.me||'';p.startedAt=now;if(!AS(t).length&&S.me){p.assignee=S.me;p.assignees=[S.me]}}if(st==='done'){p.doneBy=S.me||'';p.doneAt=now}else if(t.status==='done'){p.doneBy='';p.doneAt=0}upd(id,p,`を「${STN[st]}」に変更`)}
 
 /* ---------- quick add parsing ---------- */
-function parseQ(s){const r={priority:3,assignee:'',due:'',tags:[]};let t=' '+s.replace(/　/g,' ')+' ';
+function parseQ(s){const r={priority:3,assignees:[],due:'',tags:[]};let t=' '+s.replace(/　/g,' ')+' ';
  t=t.replace(/[!！](緊急|高|中|低|[1-4])/g,(m,p)=>{r.priority={緊急:1,高:2,中:3,低:4}[p]||+p;return' '});
- t=t.replace(/[@＠](\S+)/g,(m,n)=>{const id=Object.keys(S.members).find(k=>(S.members[k].name||'').startsWith(n))||Object.keys(S.members).find(k=>(S.members[k].name||'').includes(n));if(id){r.assignee=id;return' '}return m});
+ t=t.replace(/[@＠](\S+)/g,(m,n)=>{const id=Object.keys(S.members).find(k=>(S.members[k].name||'').startsWith(n))||Object.keys(S.members).find(k=>(S.members[k].name||'').includes(n));if(id){if(!r.assignees.includes(id))r.assignees.push(id);return' '}return m});
  t=t.replace(/[#＃](\S+)/g,(m,g)=>{r.tags.push(g);return' '});
  t=t.replace(/\s(\d{1,2})[\/／](\d{1,2})(?=\s)/,(m,mo,d)=>{const n=new Date();let y=n.getFullYear();let s2=y+'-'+pad(mo)+'-'+pad(d);if(diff(s2)<-60)s2=(y+1)+'-'+pad(mo)+'-'+pad(d);r.due=s2;return' '});
  t=t.replace(/\s(今日|明日|明後日|あさって|来週|週末|今週中|今週)(?=\s)/,(m,x)=>{const d=new Date().getDay();const fri=(5-d+7)%7;r.due=addD(today(),{今日:0,明日:1,明後日:2,あさって:2,来週:7,週末:(6-d+7)%7,今週中:fri,今週:fri}[x]);return' '});
  r.title=t.replace(/\s+/g,' ').trim();return r}
-function hint(){const v=$('#quick').value.trim();const h=$('#hint');if(!v){h.innerHTML='Enterで詳しく設定できます。先に書くなら：<b>@名前</b>担当 <b>!緊急 !高 !中 !低</b>重要度 <b>#タグ</b> <b>12/25・明日・来週</b>期限（スペースで区切る）';return}const r=parseQ(v);h.innerHTML='追加内容：<b>'+esc(r.title||'（タイトル未入力）')+'</b> 重要度 <b>'+PRI[r.priority][0]+'</b> 担当 <b>'+esc(r.assignee?mname(r.assignee):'なし')+'</b>'+(r.due?' 期限 <b>'+esc(md(r.due))+'</b>':'')+r.tags.map(x=>' <b>#'+esc(x)+'</b>').join('')}
+function hint(){const v=$('#quick').value.trim();const h=$('#hint');if(!v){h.innerHTML='Enterで詳しく設定できます。先に書くなら：<b>@名前</b>担当 <b>!緊急 !高 !中 !低</b>重要度 <b>#タグ</b> <b>12/25・明日・来週</b>期限（スペースで区切る）';return}const r=parseQ(v);h.innerHTML='追加内容：<b>'+esc(r.title||'（タイトル未入力）')+'</b> 重要度 <b>'+PRI[r.priority][0]+'</b> 担当 <b>'+esc(r.assignees.length?names(r.assignees):'なし')+'</b>'+(r.due?' 期限 <b>'+esc(md(r.due))+'</b>':'')+r.tags.map(x=>' <b>#'+esc(x)+'</b>').join('')}
 
 /* ---------- filtering ---------- */
 const fcount=()=>{const c={};for(const f of Object.values(S.files))if(f.taskId)c[f.taskId]=(c[f.taskId]||0)+1;return c};
-function filt(arr){const f=S.f,q=f.q.toLowerCase();return arr.filter(t=>(!q||(t.title+' '+(t.desc||'')+' '+(t.tags||[]).join(' ')).toLowerCase().includes(q))&&(!f.who||(f.who==='_none'?!t.assignee:t.assignee===f.who))&&(!f.pri||String(t.priority)===f.pri)&&(!f.tag||(t.tags||[]).includes(f.tag)))}
+function filt(arr){const f=S.f,q=f.q.toLowerCase();return arr.filter(t=>(!q||(t.title+' '+(t.desc||'')+' '+(t.tags||[]).join(' ')).toLowerCase().includes(q))&&(!f.who||(f.who==='_none'?!AS(t).length:AS(t).includes(f.who)))&&(!f.pri||String(t.priority)===f.pri)&&(!f.tag||(t.tags||[]).includes(f.tag)))}
 const prScore=t=>(t.priority||3)*1000+(t.due?Math.max(-500,Math.min(400,diff(t.due))):450);
 const sorters={pri:(a,b)=>prScore(a)-prScore(b),due:(a,b)=>(a.due||'9999').localeCompare(b.due||'9999')||(a.priority-b.priority),upd:(a,b)=>(b.updatedAt||0)-(a.updatedAt||0)};
 
@@ -648,8 +653,8 @@ function card(t,fc){const ck=t.check||[],dn=ck.filter(c=>c.done).length,n=t.due&
  return `<article class="tc${t.status==='done'?' done':''}" data-open="${esc(t.id)}">
  <div class="tc1">${prPill(t.priority)}${(t.tags||[]).slice(0,3).map(x=>`<span class="tag">#${esc(x)}</span>`).join('')}</div>
  <h4>${esc(t.title)}</h4>
- <div class="tc2">${t.due?`<span class="due${n!==null&&n<0?' od':n===0?' td':''}">${esc(t.status==='done'?md(t.due)+'期限':fmtDue(t.due))}</span>`:t.status!=='done'?'<span class="due any">いつでも</span>':''}${ck.length?`<span class="meta">${IC.ck}${dn}/${ck.length}</span>`:''}${fc[t.id]?`<span class="meta">${IC.clip}${fc[t.id]}</span>`:''}${(t.comments||[]).length?`<span class="meta">${IC.cm}${t.comments.length}</span>`:''}${t.assignee?av(t.assignee):t.status==='todo'?`<button type="button" class="tk2" data-take="${esc(t.id)}">これやる！</button>`:''}</div>
- ${t.status==='doing'&&t.assignee?`<div class="by doing">${esc(mname(t.assignee))}が作業中</div>`:''}${t.status==='done'&&t.doneBy?`<div class="by dn">${esc(mname(t.doneBy))}が完了 ・ ${esc(ago(t.doneAt))}</div>`:''}${t.status==='review'?`<div class="by">確認待ち ・ ${esc(mname(t.updatedBy))}が提出</div>`:''}
+ <div class="tc2">${t.due?`<span class="due${n!==null&&n<0?' od':n===0?' td':''}">${esc(t.status==='done'?md(t.due)+'期限':fmtDue(t.due))}</span>`:t.status!=='done'?'<span class="due any">いつでも</span>':''}${ck.length?`<span class="meta">${IC.ck}${dn}/${ck.length}</span>`:''}${fc[t.id]?`<span class="meta">${IC.clip}${fc[t.id]}</span>`:''}${(t.comments||[]).length?`<span class="meta">${IC.cm}${t.comments.length}</span>`:''}${AS(t).length?avs(AS(t)):t.status==='todo'?`<button type="button" class="tk2" data-take="${esc(t.id)}">これやる！</button>`:''}</div>
+ ${t.status==='doing'&&AS(t).length?`<div class="by doing">${esc(names(AS(t)))}が作業中</div>`:''}${t.status==='done'&&t.doneBy?`<div class="by dn">${esc(mname(t.doneBy))}が完了 ・ ${esc(ago(t.doneAt))}</div>`:''}${t.status==='review'?`<div class="by">確認待ち ・ ${esc(mname(t.updatedBy))}が提出</div>`:''}
  ${stSel(t)}
  </article>`}
 const stSel=t=>`<select class="cs" data-st="${esc(t.id)}" aria-label="状態を変更" style="--c:${(ST.find(a=>a[0]===t.status)||ST[0])[2]}">${ST.map(([k,l])=>`<option value="${k}"${t.status===k?' selected':''}>${l}${t.status===k?'':'へ'}</option>`).join('')}</select>`;
@@ -657,16 +662,16 @@ const stSel=t=>`<select class="cs" data-st="${esc(t.id)}" aria-label="状態を�
 /* ---------- views ---------- */
 function vHome(){const all=Object.values(S.tasks),open=all.filter(t=>t.status!=='done'),fc=fcount();
  const me=S.me&&mem(S.me);$('#hello').textContent=me?me.name+'さんのやること':'チームのやること';
- const mine=open.filter(t=>!S.me||t.assignee===S.me).sort(sorters.pri).slice(0,5);
- $('#hsub').textContent=me?`担当中 ${open.filter(t=>t.assignee===S.me).length}件 ・ うち作業中 ${open.filter(t=>t.assignee===S.me&&t.status==='doing').length}件`:'右上で自分を選ぶと、自分の担当タスクがここに並びます';
+ const mine=open.filter(t=>!S.me||AS(t).includes(S.me)).sort(sorters.pri).slice(0,5);
+ $('#hsub').textContent=me?`担当中 ${open.filter(t=>AS(t).includes(S.me)).length}件 ・ うち作業中 ${open.filter(t=>AS(t).includes(S.me)&&t.status==='doing').length}件`:'右上で自分を選ぶと、自分の担当タスクがここに並びます';
  $('#focusList').innerHTML=mine.length?mine.map(t=>{const n=t.due?diff(t.due):null;return `<button type="button" class="fi" data-open="${esc(t.id)}">${prPill(t.priority)}<span class="t">${esc(t.title)}</span><span class="d${n!==null&&n<0?' od':''}">${esc(t.due?fmtDue(t.due):STN[t.status])}</span></button>`}).join(''):'<p style="margin:0">担当中のタスクはありません。上の入力欄から追加しましょう。</p>';
  const od=open.filter(t=>t.due&&diff(t.due)<0).length,wk=open.filter(t=>t.due&&diff(t.due)>=0&&diff(t.due)<7).length,dn=all.length-open.length,rate=all.length?Math.round(dn/all.length*100):0;
  $('#stats').innerHTML=[[open.length,'未完了のタスク'],[open.filter(t=>t.status==='doing').length,'作業中'],[od,'期限超過',od?'hot':''],[wk,'7日以内に期限']].map(([v,l,c])=>`<div class="st ${c||''}"><b>${v}</b><span>${l}</span></div>`).join('')+`<div class="st" style="grid-column:1/-1"><span>全体の完了率 ${dn}/${all.length}件</span><b style="font-size:28px;margin-top:4px">${rate}%</b><div class="prog"><i style="width:${rate}%"></i></div></div>`;
- const ms=Object.entries(S.members).sort((a,b)=>(a[1].at||0)-(b[1].at||0));const mx=Math.max(1,...ms.map(([id])=>open.filter(t=>t.assignee===id).length),open.filter(t=>!t.assignee).length);
- const lrow=(id,name)=>{const o=open.filter(t=>id?t.assignee===id:!t.assignee),c=s=>o.filter(t=>t.status===s).length,odc=o.filter(t=>t.due&&diff(t.due)<0).length;return `<div class="ld">${id?av(id):'<span class="av">–</span>'}<div><button type="button" class="nm" data-fwho="${esc(id||'_none')}">${esc(name)}</button><div class="bar">${[['todo','var(--p4)'],['doing','var(--p3)'],['review','var(--p2)']].map(([s,col])=>`<i style="width:${c(s)/mx*100}%;background:${col}"></i>`).join('')}</div><span class="sm mut">未着手${c('todo')} ・ 作業中${c('doing')} ・ 確認待ち${c('review')}${odc?` ・ <b style="color:var(--p1)">超過${odc}</b>`:''} ・ 完了${all.filter(t=>t.status==='done'&&(t.doneBy===id)).length}</span></div>${id?`<button type="button" class="ed" data-editmem="${esc(id)}">編集</button>`:'<span></span>'}</div>`};
- $('#load').innerHTML=ms.length?ms.map(([id,m])=>lrow(id,m.name)).join('')+(open.some(t=>!t.assignee)?lrow('','未割り当て'):''):'<div class="empty">まだメンバーがいません</div>';
+ const ms=Object.entries(S.members).sort((a,b)=>(a[1].at||0)-(b[1].at||0));const mx=Math.max(1,...ms.map(([id])=>open.filter(t=>AS(t).includes(id)).length),open.filter(t=>!AS(t).length).length);
+ const lrow=(id,name)=>{const o=open.filter(t=>id?AS(t).includes(id):!AS(t).length),c=s=>o.filter(t=>t.status===s).length,odc=o.filter(t=>t.due&&diff(t.due)<0).length;return `<div class="ld">${id?av(id):'<span class="av">–</span>'}<div><button type="button" class="nm" data-fwho="${esc(id||'_none')}">${esc(name)}</button><div class="bar">${[['todo','var(--p4)'],['doing','var(--p3)'],['review','var(--p2)']].map(([s,col])=>`<i style="width:${c(s)/mx*100}%;background:${col}"></i>`).join('')}</div><span class="sm mut">未着手${c('todo')} ・ 作業中${c('doing')} ・ 確認待ち${c('review')}${odc?` ・ <b style="color:var(--p1)">超過${odc}</b>`:''} ・ 完了${all.filter(t=>t.status==='done'&&(t.doneBy===id)).length}</span></div>${id?`<button type="button" class="ed" data-editmem="${esc(id)}">編集</button>`:'<span></span>'}</div>`};
+ $('#load').innerHTML=ms.length?ms.map(([id,m])=>lrow(id,m.name)).join('')+(open.some(t=>!AS(t).length)?lrow('','未割り当て'):''):'<div class="empty">まだメンバーがいません</div>';
  const soon=open.filter(t=>t.due&&diff(t.due)<7).sort((a,b)=>a.due.localeCompare(b.due)).slice(0,8);
- $('#soon').innerHTML=soon.length?`<div class="cl">${soon.map(t=>`<div class="act" data-open="${esc(t.id)}" style="cursor:pointer">${t.assignee?av(t.assignee):'<span class="av">–</span>'}<p><b>${esc(t.title)}</b><br><span class="sm mut">${esc(STN[t.status])}</span></p>${prPill(t.priority)}<time class="${diff(t.due)<0?'due od':''}">${esc(fmtDue(t.due))}</time></div>`).join('')}</div>`:'<div class="empty">期限が迫っているタスクはありません</div>';
+ $('#soon').innerHTML=soon.length?`<div class="cl">${soon.map(t=>`<div class="act" data-open="${esc(t.id)}" style="cursor:pointer">${AS(t).length?avs(AS(t)):'<span class="av">–</span>'}<p><b>${esc(t.title)}</b><br><span class="sm mut">${esc(STN[t.status])}</span></p>${prPill(t.priority)}<time class="${diff(t.due)<0?'due od':''}">${esc(fmtDue(t.due))}</time></div>`).join('')}</div>`:'<div class="empty">期限が迫っているタスクはありません</div>';
  const pins=Object.values(S.notes).filter(n=>n.pinned).sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0));
  const otp=Object.values(S.topics).filter(x=>x.status!=='resolved').sort((a,b)=>(b.lastAt||0)-(a.lastAt||0)).slice(0,5);
  $('#pins').innerHTML=(pins.length?pins.map(n=>`<div class="pin" data-note="${esc(n.id)}"><h4>${esc(n.title||'無題')}</h4><p>${esc((n.body||'').slice(0,240))}</p></div>`).join(''):'<div class="empty">ノートで「ホームにピン留め」すると、ここにお知らせとして表示されます</div>')+(otp.length?`<h4 style="margin:16px 0 4px">未解決の相談 ${otp.length}件</h4>`+otp.map(x=>{const rs=repsOf(x.id),c=rcount(rs);return `<div class="act" data-gotopic="${esc(x.id)}" style="cursor:pointer">${av(x.by)}<p>${tkPill(x.kind)} <b>${esc(x.title)}</b><br><span class="sm mut">返信${rs.length} ・ 賛成${c.agree} 反対${c.disagree}</span></p><time>${esc(ago(x.lastAt||x.at))}</time></div>`}).join(''):'');
@@ -678,7 +683,7 @@ function vBoard(){const fc=fcount(),ts=filt(Object.values(S.tasks));
  return `<div class="col" data-col="${s}"><div class="ch"><span class="dot" style="background:${c}"></span><h3>${l}</h3><span class="n">${ts.filter(t=>t.status===s).length}</span><button type="button" data-addcol="${s}" aria-label="${l}に追加">＋</button></div>${col.map(t=>card(t,fc)).join('')||'<div class="more">なし</div>'}${extra?`<div class="more">ほか${extra}件（重要度リストで確認）</div>`:''}</div>`}).join('')}
 
 function vList(){const fc=fcount();let ts=filt(Object.values(S.tasks));if(!S.f.done)ts=ts.filter(t=>t.status!=='done');ts.sort(sorters[S.sort]);
- const row=t=>{const ck=t.check||[],dn=ck.filter(c=>c.done).length,n=t.due&&t.status!=='done'?diff(t.due):null;return `<div class="row${t.status==='done'?' done':''}" data-open="${esc(t.id)}"><button type="button" class="ck${t.status==='done'?' on':''}" data-toggle="${esc(t.id)}" aria-label="完了切り替え">${t.status==='done'?IC.ck:''}</button><div><div class="tt">${esc(t.title)}</div>${(t.tags||[]).length?`<div class="sm mut">${t.tags.map(x=>'#'+esc(x)).join(' ')}</div>`:''}</div><div class="c3">${stSel(t)}</div><div class="who">${t.assignee?av(t.assignee)+esc(mname(t.assignee)):'<span class="mut">未割り当て</span>'}</div><div class="c5 due${n!==null&&n<0?' od':n===0?' td':''}">${esc(t.due?fmtDue(t.due):'いつでも')}</div><div class="c6 sm mut">${ck.length?dn+'/'+ck.length:''}${fc[t.id]?' ・ 添付'+fc[t.id]:''}</div></div>`};
+ const row=t=>{const ck=t.check||[],dn=ck.filter(c=>c.done).length,n=t.due&&t.status!=='done'?diff(t.due):null;return `<div class="row${t.status==='done'?' done':''}" data-open="${esc(t.id)}"><button type="button" class="ck${t.status==='done'?' on':''}" data-toggle="${esc(t.id)}" aria-label="完了切り替え">${t.status==='done'?IC.ck:''}</button><div><div class="tt">${esc(t.title)}</div>${(t.tags||[]).length?`<div class="sm mut">${t.tags.map(x=>'#'+esc(x)).join(' ')}</div>`:''}</div><div class="c3">${stSel(t)}</div><div class="who">${AS(t).length?avs(AS(t))+esc(names(AS(t))):'<span class="mut">未割り当て</span>'}</div><div class="c5 due${n!==null&&n<0?' od':n===0?' td':''}">${esc(t.due?fmtDue(t.due):'いつでも')}</div><div class="c6 sm mut">${ck.length?dn+'/'+ck.length:''}${fc[t.id]?' ・ 添付'+fc[t.id]:''}</div></div>`};
  if(!ts.length){$('#list').innerHTML='<div class="empty">該当するタスクはありません</div>';return}
  if(S.sort==='pri')$('#list').innerHTML=[1,2,3,4].map(p=>{const g=ts.filter(t=>(t.priority||3)===p);return g.length?`<div class="grp"><h3>${prPill(p)}<span>${g.length}件</span></h3><div class="rows">${g.map(row).join('')}</div></div>`:''}).join('');
  else $('#list').innerHTML=`<div class="rows">${ts.map(row).join('')}</div>`}
@@ -690,7 +695,7 @@ function vCal(){$$('[data-cal]').forEach(b=>b.classList.toggle('on',b.dataset.ca
  else{const d0=new Date();d0.setDate(d0.getDate()-((d0.getDay()+6)%7));const base=addD(ds(d0),(+S.tlOff||0)*7),N=35,end=addD(base,N-1);$('#calT').textContent=`${md(base)} 〜 ${md(end)}`;
   const rows=ts.filter(t=>t.status!=='done'&&(t.due||t.start)).map(t=>({t,a:t.start||t.due,b:t.due||t.start})).filter(r=>r.b>=base&&r.a<=end).sort((x,y)=>x.a.localeCompare(y.a));
   const idx=s=>Math.round((pd(s)-pd(base))/864e5);const ti=idx(today());
-  $('#cal').innerHTML=`<div class="tl"><div class="tlh"><div>タスク</div><div>${[0,1,2,3,4].map(i=>`<span>${md(addD(base,i*7))}〜</span>`).join('')}</div></div>${rows.length?rows.map(({t,a,b})=>{const s=Math.max(0,idx(a)),e=Math.min(N-1,idx(b<a?a:b));return `<div class="tlr"><div class="lb" data-open="${esc(t.id)}">${t.assignee?av(t.assignee,'av'):''}${esc(t.title)}</div><div class="trk">${ti>=0&&ti<N?`<span class="now" style="left:${(ti+.5)/N*100}%"></span>`:''}<span class="b" data-open="${esc(t.id)}" style="--c:${PRI[t.priority||3][1]};left:${s/N*100}%;width:${(e-s+1)/N*100}%">${esc(t.title)}</span></div></div>`}).join(''):'<div class="empty">この期間に開始日・期限のあるタスクはありません</div>'}</div>`}}
+  $('#cal').innerHTML=`<div class="tl"><div class="tlh"><div>タスク</div><div>${[0,1,2,3,4].map(i=>`<span>${md(addD(base,i*7))}〜</span>`).join('')}</div></div>${rows.length?rows.map(({t,a,b})=>{const s=Math.max(0,idx(a)),e=Math.min(N-1,idx(b<a?a:b));return `<div class="tlr"><div class="lb" data-open="${esc(t.id)}">${AS(t).length?av(AS(t)[0]):''}${esc(t.title)}</div><div class="trk">${ti>=0&&ti<N?`<span class="now" style="left:${(ti+.5)/N*100}%"></span>`:''}<span class="b" data-open="${esc(t.id)}" style="--c:${PRI[t.priority||3][1]};left:${s/N*100}%;width:${(e-s+1)/N*100}%">${esc(t.title)}</span></div></div>`}).join(''):'<div class="empty">この期間に開始日・期限のあるタスクはありません</div>'}</div>`}}
 
 function fkind(f){if(f.kind==='link')return'link';const t=(f.type||'')+' '+(f.name||'').toLowerCase();if(/pdf/.test(t))return'pdf';if(/^image\//.test(f.type||'')||/\.(png|jpe?g|gif|webp|svg)$/.test(t))return'img';return'other'}
 function fext(f){const k=fkind(f);if(k==='link')return['URL','#0891b2'];if(k==='pdf')return['PDF','#e0115f'];if(k==='img')return['IMG','#0f9b74'];const e=((f.name||'').split('.').pop()||'').toUpperCase().slice(0,4);const c=/XLS|CSV/.test(e)?'#0f9b74':/DOC|TXT|MD/.test(e)?'#2f6fe0':/PPT|KEY/.test(e)?'#e8710a':/ZIP/.test(e)?'#475569':'#7c4ddb';return[e||'FILE',c]}
@@ -739,24 +744,24 @@ async function conclude(text,bestId){const t=S.topics[S.topic];if(!t)return;cons
 const since=t=>t?ago(t).replace(/前$/,'前から'):'';
 function vPick(){const all=Object.values(S.tasks),open=all.filter(t=>t.status!=='done');
  const ms=Object.entries(S.members).sort((a,b)=>(b[0]===S.me)-(a[0]===S.me)||(a[1].at||0)-(b[1].at||0));
- $('#nowGrid').innerHTML=ms.length?ms.map(([id,m])=>{const w=open.filter(t=>t.assignee===id&&t.status==='doing').sort(sorters.pri),rv=open.filter(t=>t.assignee===id&&t.status==='review').length,me=id===S.me;
-  return `<div class="nc${me?' mine':''}"><div class="hd">${av(id)}<div><b>${esc(m.name)}${me?'（あなた）':''}</b><div class="sm mut">${w.length?'作業中 '+w.length+'件':'いま手が空いています'}${rv?' ・ 確認待ち'+rv+'件':''}</div></div></div>${w.length?w.map(t=>`<div class="wk"><span class="t" data-open="${esc(t.id)}">${esc(t.title)}</span><span class="m">${prPill(t.priority)}<span class="due${t.due&&diff(t.due)<0?' od':''}${t.due?'':' any'}">${esc(t.due?fmtDue(t.due):'いつでも')}</span><span>${esc(since(t.startedAt))}</span></span>${me?`<span class="b"><button type="button" class="pri" data-finish="${esc(t.id)}">完了</button><button type="button" data-release="${esc(t.id)}">手放す</button></span>`:''}</div>`).join(''):'<div class="free">「まだ誰もやっていないタスク」から選べます</div>'}</div>`}).join(''):'<div class="empty">メンバーがまだいません</div>';
- const row=(t,btn)=>`<div class="pr">${prPill(t.priority)}<div><div class="tt" data-open="${esc(t.id)}">${esc(t.title)}</div><div class="m"><span class="due${t.due&&diff(t.due)<0?' od':t.due&&diff(t.due)===0?' td':''}${t.due?'':' any'}">${esc(t.due?fmtDue(t.due):'いつでも')}</span>${t.createdBy?`<span>${av(t.createdBy)} ${esc(mname(t.createdBy))}が追加</span>`:''}${t.assignee?`<span>担当：${esc(mname(t.assignee))}</span>`:''}${(t.tags||[]).map(x=>'<span>#'+esc(x)+'</span>').join('')}</div></div>${btn}</div>`;
- const free=open.filter(t=>!t.assignee&&t.status==='todo').sort(sorters.pri);
+ $('#nowGrid').innerHTML=ms.length?ms.map(([id,m])=>{const w=open.filter(t=>AS(t).includes(id)&&t.status==='doing').sort(sorters.pri),rv=open.filter(t=>AS(t).includes(id)&&t.status==='review').length,me=id===S.me;
+  return `<div class="nc${me?' mine':''}"><div class="hd">${av(id)}<div><b>${esc(m.name)}${me?'（あなた）':''}</b><div class="sm mut">${w.length?'作業中 '+w.length+'件':'いま手が空いています'}${rv?' ・ 確認待ち'+rv+'件':''}</div></div></div>${w.length?w.map(t=>`<div class="wk"><span class="t" data-open="${esc(t.id)}">${esc(t.title)}</span><span class="m">${prPill(t.priority)}<span class="due${t.due&&diff(t.due)<0?' od':''}${t.due?'':' any'}">${esc(t.due?fmtDue(t.due):'いつでも')}</span><span>${esc(since(t.startedAt))}</span>${AS(t).length>1?`<span>一緒に：${esc(names(AS(t).filter(x=>x!==id)))}</span>`:''}</span>${!me&&S.me&&!AS(t).includes(S.me)?`<span class="b"><button type="button" data-take="${esc(t.id)}">自分も参加する</button></span>`:''}${me?`<span class="b"><button type="button" class="pri" data-finish="${esc(t.id)}">完了</button><button type="button" data-release="${esc(t.id)}">手放す</button></span>`:''}</div>`).join(''):'<div class="free">「まだ誰もやっていないタスク」から選べます</div>'}</div>`}).join(''):'<div class="empty">メンバーがまだいません</div>';
+ const row=(t,btn)=>`<div class="pr">${prPill(t.priority)}<div><div class="tt" data-open="${esc(t.id)}">${esc(t.title)}</div><div class="m"><span class="due${t.due&&diff(t.due)<0?' od':t.due&&diff(t.due)===0?' td':''}${t.due?'':' any'}">${esc(t.due?fmtDue(t.due):'いつでも')}</span>${t.createdBy?`<span>${av(t.createdBy)} ${esc(mname(t.createdBy))}が追加</span>`:''}${AS(t).length?`<span>担当：${esc(names(AS(t)))}</span>`:''}${(t.tags||[]).map(x=>'<span>#'+esc(x)+'</span>').join('')}</div></div>${btn}</div>`;
+ const free=open.filter(t=>!AS(t).length&&t.status==='todo').sort(sorters.pri);
  $('#pool').innerHTML=free.length?free.map(t=>row(t,`<button type="button" class="take" data-take="${esc(t.id)}">これやる！</button>`)).join(''):'<div class="empty" style="border:0">いまは空です。上の「追加」から、やることを出し合いましょう。</div>';
- const wait=open.filter(t=>t.assignee&&t.status==='todo').sort(sorters.pri);
- $('#pool2').innerHTML=wait.length?wait.map(t=>row(t,t.assignee===S.me?`<button type="button" class="take" data-take="${esc(t.id)}">始める</button>`:`<span class="sm mut">${av(t.assignee)}</span>`)).join(''):'<div class="empty" style="border:0">ありません</div>'}
-function take(id){if(!S.me){pickMe();return}const t=S.tasks[id];if(!t)return;if(t.assignee&&t.assignee!==S.me&&t.status==='doing'){toast(`${mname(t.assignee)}がすでに作業中です`);return}const p={assignee:S.me,status:'doing',startedBy:S.me,startedAt:Date.now()};if(t.status==='done'){p.doneBy='';p.doneAt=0}upd(id,p,'を担当して作業中にした');toast(`「${t.title}」を始めました`)}
-function release(id){const t=S.tasks[id];if(!t)return;upd(id,{assignee:'',status:'todo'},'を手放した（誰でも取れる状態に）')}
+ const wait=open.filter(t=>AS(t).length&&t.status==='todo').sort(sorters.pri);
+ $('#pool2').innerHTML=wait.length?wait.map(t=>row(t,`<button type="button" class="take" data-take="${esc(t.id)}">${AS(t).includes(S.me)?'始める':'参加する'}</button>`)).join(''):'<div class="empty" style="border:0">ありません</div>'}
+function take(id){if(!S.me){pickMe();return}const t=S.tasks[id];if(!t)return;const was=AS(t),joining=was.length&&!was.includes(S.me),a=was.includes(S.me)?was:[...was,S.me];const p={assignees:a,assignee:a[0]};if(t.status!=='doing'){p.status='doing';p.startedBy=S.me;p.startedAt=Date.now()}if(t.status==='done'){p.doneBy='';p.doneAt=0}upd(id,p,joining?'に参加した':'を担当して作業中にした');toast(joining?`「${t.title}」に参加しました`:`「${t.title}」を始めました`)}
+function release(id){const t=S.tasks[id];if(!t)return;const a=AS(t).filter(x=>x!==S.me);const p={assignees:a,assignee:a[0]||''};if(!a.length)p.status='todo';upd(id,p,a.length?'から抜けた':'を手放した（誰でも取れる状態に）')}
 /* 追加ダイアログ */
-const AD={due:'any',pri:3,who:'',st:'todo'};
+const AD={due:'any',pri:3,who:[],st:'todo'};
 function dueOf(k){if(k==='any')return'';if(k==='pick')return $('#aDate').value||'';const d=new Date().getDay();return addD(today(),k==='fri'?(5-d+7)%7:+k)}
 const WD='日月火水木金土';
 function drawAdd(){$$('#aDue [data-due]').forEach(b=>b.classList.toggle('on',b.dataset.due===AD.due));$('#aDate').hidden=AD.due!=='pick';
  const d=dueOf(AD.due);$('#aDueL').textContent=AD.due==='any'?'→ 期限なし（いつでもOK）':d?`→ ${md(d)}（${WD[pd(d).getDay()]}）まで`:'→ 日付を選んでください';
  $$('#aPri [data-pri]').forEach(b=>b.classList.toggle('on',+b.dataset.pri===AD.pri));
- $('#aWho').innerHTML=`<button type="button" data-who="" class="${AD.who===''?'on':''}">まだ決めない（誰でも）</button>`+Object.entries(S.members).map(([id,m])=>`<button type="button" data-who="${esc(id)}" class="${AD.who===id?'on':''}" style="--c:${esc(m.color||'#8892aa')}">${av(id)}${esc(m.name)}${id===S.me?'（自分）':''}</button>`).join('')}
-function openAdd(o={}){if(!S.me){pickMe();return}AD.due=o.due?(o.dueKey||'pick'):'any';AD.pri=o.priority||3;AD.who=o.assignee||'';AD.st=o.status||'todo';AD.tags=o.tags||[];
+ $('#aWho').innerHTML=`<button type="button" data-who="" class="${AD.who.length?'':'on'}">まだ決めない（誰でも）</button>`+Object.entries(S.members).map(([id,m])=>`<button type="button" data-who="${esc(id)}" class="${AD.who.includes(id)?'on':''}" style="--c:${esc(m.color||'#8892aa')}">${av(id)}${esc(m.name)}${id===S.me?'（自分）':''}</button>`).join('')}
+function openAdd(o={}){if(!S.me){pickMe();return}AD.due=o.due?(o.dueKey||'pick'):'any';AD.pri=o.priority||3;AD.who=(o.assignees||[]).slice();AD.st=o.status||'todo';AD.tags=o.tags||[];
  $('#aT').value=o.title||'';$('#aD').value='';$('#aDate').value=o.due||'';$('#addDlg').hidden=false;drawAdd();setTimeout(()=>(o.title?$('#addF .pri'):$('#aT')).focus(),40)}
 function closeAdd(){$('#addDlg').hidden=true;AD.fromIdea=null}
 
@@ -782,8 +787,8 @@ function fillIf(el,v){if(document.activeElement!==el||el.dataset.id!==S.open){el
 function drawDrawer(){const t=S.tasks[S.open];if(!t){closeTask();return}
  $('#dMeta').innerHTML=`${stPill(t.status)} 作成 ${esc(mname(t.createdBy))} ・ ${esc(ago(t.createdAt))}`;
  fillIf($('#dT'),t.title||'');fillIf($('#dDe'),t.desc||'');fillIf($('#dTg'),(t.tags||[]).join(', '));fillIf($('#dS'),t.start||'');fillIf($('#dDu'),t.due||'');fillIf($('#dSt'),t.status);fillIf($('#dPr'),String(t.priority||3));
- const as=$('#dAs');const opts='<option value="">未割り当て</option>'+Object.entries(S.members).map(([id,m])=>`<option value="${esc(id)}">${esc(m.name)}</option>`).join('');if(as.dataset.o!==opts){as.innerHTML=opts;as.dataset.o=opts;as.dataset.id=''}fillIf(as,t.assignee||'');
- $('#dWho').innerHTML=[t.assignee&&`担当：<b>${esc(mname(t.assignee))}</b>`,t.startedBy&&`着手：${esc(mname(t.startedBy))}（${esc(ago(t.startedAt))}）`,t.doneBy&&t.status==='done'&&`完了：<b style="color:var(--ok)">${esc(mname(t.doneBy))}</b>（${esc(ago(t.doneAt))}）`,`最終更新：${esc(mname(t.updatedBy))}（${esc(ago(t.updatedAt))}）`].filter(Boolean).map(x=>`<span>${x}</span>`).join('');
+ $('#dAs').innerHTML=Object.entries(S.members).map(([id,m])=>`<button type="button" data-das="${esc(id)}" class="${AS(t).includes(id)?'on':''}" style="--c:${esc(m.color||'#8892aa')}">${av(id)}${esc(m.name)}</button>`).join('')||'<span class="sm mut">メンバーがいません</span>';
+ $('#dWho').innerHTML=[AS(t).length&&`担当：<b>${esc(names(AS(t)))}</b>`,t.startedBy&&`着手：${esc(mname(t.startedBy))}（${esc(ago(t.startedAt))}）`,t.doneBy&&t.status==='done'&&`完了：<b style="color:var(--ok)">${esc(mname(t.doneBy))}</b>（${esc(ago(t.doneAt))}）`,`最終更新：${esc(mname(t.updatedBy))}（${esc(ago(t.updatedAt))}）`].filter(Boolean).map(x=>`<span>${x}</span>`).join('');
  $('#dDone').textContent=t.status==='done'?'未完了に戻す':'完了にする';
  const ck=t.check||[];$('#dCkP').textContent=ck.length?ck.filter(c=>c.done).length+'/'+ck.length:'';
  $('#dCk').innerHTML=ck.map((c,i)=>`<label class="cli${c.done?' on':''}"><input type="checkbox" data-cki="${i}"${c.done?' checked':''}><span>${esc(c.t)}</span><button type="button" data-ckdel="${i}" aria-label="削除">×</button></label>`).join('');
@@ -822,14 +827,14 @@ function go(){const h=location.hash.slice(1);S.view=VIEWS.includes(h)?h:'home';r
 /* ---------- events ---------- */
 addEventListener('hashchange',go);
 $('#quick').addEventListener('input',hint);
-$('#qaf').addEventListener('submit',e=>{e.preventDefault();const v=$('#quick').value.trim();const r=v?parseQ(v):{};openAdd({title:r.title||'',priority:r.priority,assignee:r.assignee,due:r.due,tags:r.tags,status:S.pendingSt||'todo'});S.pendingSt=null});
-$('#addF').addEventListener('click',e=>{const b=e.target.closest('[data-due],[data-pri],[data-who]');if(!b)return;if(b.dataset.due!=null){AD.due=b.dataset.due;if(AD.due==='pick')setTimeout(()=>{const d=$('#aDate');d.focus();try{d.showPicker()}catch(x){}},30)}if(b.dataset.pri)AD.pri=+b.dataset.pri;if(b.dataset.who!=null)AD.who=b.dataset.who;drawAdd()});
+$('#qaf').addEventListener('submit',e=>{e.preventDefault();const v=$('#quick').value.trim();const r=v?parseQ(v):{};openAdd({title:r.title||'',priority:r.priority,assignees:r.assignees,due:r.due,tags:r.tags,status:S.pendingSt||'todo'});S.pendingSt=null});
+$('#addF').addEventListener('click',e=>{const b=e.target.closest('[data-due],[data-pri],[data-who]');if(!b)return;if(b.dataset.due!=null){AD.due=b.dataset.due;if(AD.due==='pick')setTimeout(()=>{const d=$('#aDate');d.focus();try{d.showPicker()}catch(x){}},30)}if(b.dataset.pri)AD.pri=+b.dataset.pri;if(b.dataset.who!=null){const x=b.dataset.who;AD.who=x===''?[]:AD.who.includes(x)?AD.who.filter(y=>y!==x):[...AD.who,x]}drawAdd()});
 $('#aDate').addEventListener('change',drawAdd);
 $('#aX').onclick=closeAdd;$('#addDlg').addEventListener('click',e=>{if(e.target.id==='addDlg')closeAdd()});
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#addDlg').hidden)closeAdd()});
 $('#addF').addEventListener('submit',e=>{e.preventDefault();const title=$('#aT').value.trim();if(!title)return;if(AD.due==='pick'&&!$('#aDate').value){toast('日付を選ぶか「いつでも」を押してください');return}
- const st=AD.who&&AD.st==='todo'?'todo':AD.st,o={title,priority:AD.pri,assignee:AD.who,due:dueOf(AD.due),tags:AD.tags||[],desc:$('#aD').value.trim(),status:st};
- if(st==='doing'&&!o.assignee)o.assignee=S.me;if(o.status==='doing'){o.startedBy=S.me;o.startedAt=Date.now()}
+ const st=AD.who&&AD.st==='todo'?'todo':AD.st,o={title,priority:AD.pri,assignees:AD.who.slice(),assignee:AD.who[0]||'',due:dueOf(AD.due),tags:AD.tags||[],desc:$('#aD').value.trim(),status:st};
+ if(st==='doing'&&!o.assignees.length){o.assignees=[S.me];o.assignee=S.me}if(o.status==='doing'){o.startedBy=S.me;o.startedAt=Date.now()}
  const nidT=createTask(o);if(AD.fromIdea&&S.ideas[AD.fromIdea])updIdea(AD.fromIdea,{status:'adopted',taskId:nidT});AD.fromIdea=null;closeAdd();$('#quick').value='';hint();toast(`「${title}」を追加しました`)});
 $('#meBtn').onclick=pickMe;$('#addMem').onclick=async()=>{const r=await dialog('メンバーを追加','<label>名前<input name="name" maxlength="20" required></label>','追加');if(r&&r.name.trim())addMember(r.name.trim())};
 $('#fq').addEventListener('input',e=>{S.f.q=e.target.value;render()});
@@ -915,8 +920,8 @@ $('#dS').addEventListener('change',e=>{if(cur())upd(S.open,{start:e.target.value
 $('#dDu').addEventListener('change',e=>{if(cur())upd(S.open,{due:e.target.value},e.target.value?`の期限を${md(e.target.value)}に設定`:'の期限を解除')});
 $('#dSt').addEventListener('change',e=>setSt(S.open,e.target.value));
 $('#dPr').addEventListener('change',e=>{if(cur())upd(S.open,{priority:+e.target.value},`の重要度を「${PRI[e.target.value][0]}」に変更`)});
-$('#dAs').addEventListener('change',e=>{if(cur())upd(S.open,{assignee:e.target.value},e.target.value?`の担当を${mname(e.target.value)}に変更`:'の担当を外した')});
-$('#dMine').onclick=()=>{if(!S.me){pickMe();return}const t=cur();if(!t)return;const p={assignee:S.me};if(t.status!=='doing'){p.status='doing';p.startedBy=S.me;p.startedAt=Date.now();if(t.status==='done'){p.doneBy='';p.doneAt=0}}upd(t.id,p,'を担当して作業中にした')};
+$('#dAs').addEventListener('click',e=>{const b=e.target.closest('[data-das]'),t=cur();if(!b||!t)return;const x=b.dataset.das,was=AS(t),a=was.includes(x)?was.filter(y=>y!==x):[...was,x];upd(t.id,{assignees:a,assignee:a[0]||''},was.includes(x)?`の担当から${mname(x)}を外した`:`の担当に${mname(x)}を追加`)});
+$('#dMine').onclick=()=>{if(!S.me){pickMe();return}const t=cur();if(!t)return;const a=AS(t).includes(S.me)?AS(t):[...AS(t),S.me];const p={assignees:a,assignee:a[0]};if(t.status!=='doing'){p.status='doing';p.startedBy=S.me;p.startedAt=Date.now();if(t.status==='done'){p.doneBy='';p.doneAt=0}}upd(t.id,p,'を担当して作業中にした')};
 $('#dDone').onclick=()=>{const t=cur();if(t)setSt(t.id,t.status==='done'?'todo':'done')};
 $('#dCkF').addEventListener('submit',e=>{e.preventDefault();const v=$('#dCkI').value.trim(),t=cur();if(!v||!t)return;upd(t.id,{check:[...(t.check||[]),{t:v,done:false}]});$('#dCkI').value=''});
 $('#dCk').addEventListener('change',e=>{const i=e.target.dataset.cki,t=cur();if(i==null||!t)return;const c=(t.check||[]).map(x=>({...x}));c[i].done=e.target.checked;upd(t.id,{check:c},e.target.checked?`のチェック「${c[i].t}」を完了`:null)});
