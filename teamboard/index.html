@@ -663,8 +663,8 @@ const stPill=s=>{const x=ST.find(a=>a[0]===s)||ST[0];return `<span class="pill" 
 /* ---------- writes ---------- */
 const Q={};
 function w(path,fn){if(!db){toast('保存先に接続できていません');return Promise.reject()}if(S.ro){toast('閲覧のみの権限です');return Promise.reject()}const p=(Q[path]||Promise.resolve()).catch(()=>{}).then(fn);Q[path]=p;p.catch(err);return p}
-function log(text,taskId,by){if(!db||S.ro)return;const id=nid();db.doc('activity/'+id).set({by:by||S.me||'',text,taskId:taskId||'',at:Date.now()}).catch(()=>{});const k=nKind({text});if(k)pushSend({action:'notify',by:by||S.me||'',title:'チーム.ボード：'+k,body:`${mname(by||S.me)}が${text}`,tag:id,url:inviteURL()+(/相談/.test(k)?'#talk':taskId?'#board':'')})}
-function createTask(o){const id=nid(),now=Date.now();const t={title:'新しいタスク',desc:'',status:'todo',priority:3,assignee:'',assignees:[],start:'',due:'',tags:[],check:[],comments:[],hist:[{by:S.me||'',text:'作成',at:now}],createdBy:S.me||'',createdAt:now,updatedBy:S.me||'',updatedAt:now,...o};w('tasks/'+id,()=>db.doc('tasks/'+id).set(t)).then(()=>log(`「${t.title}」を作成`,id),()=>{});return id}
+function log(text,taskId,by,extra){if(!db||S.ro)return;const id=nid();db.doc('activity/'+id).set({by:by||S.me||'',text,taskId:taskId||'',at:Date.now()}).catch(()=>{});const k=nKind({text});const to=k==='担当の割り当て'?asgTo(text,by||S.me):null;if(k&&(!to||to.length))pushSend({action:'notify',by:by||S.me||'',...(to?{to}:{}),title:'チーム.ボード：'+k,body:`${mname(by||S.me)}が${text}${extra||''}`,tag:id,url:inviteURL()+(/相談/.test(k)?'#talk':taskId?'#board':'')})}
+function createTask(o){const id=nid(),now=Date.now();const t={title:'新しいタスク',desc:'',status:'todo',priority:3,assignee:'',assignees:[],start:'',due:'',tags:[],check:[],comments:[],hist:[{by:S.me||'',text:'作成',at:now}],createdBy:S.me||'',createdAt:now,updatedBy:S.me||'',updatedAt:now,...o};w('tasks/'+id,()=>db.doc('tasks/'+id).set(t)).then(()=>log(`「${t.title}」を作成`,id,undefined,AS(t).length?`（担当：${names(AS(t))}）`:''),()=>{});return id}
 function upd(id,patch,h){const t=S.tasks[id];if(!t)return;const now=Date.now();const full={...patch,updatedAt:now,updatedBy:S.me||''};if(h)full.hist=[...(t.hist||[]),{by:S.me||'',text:h,at:now}].slice(-40);S.tasks[id]={...t,...full};render();w('tasks/'+id,()=>db.doc('tasks/'+id).update(full)).then(()=>{if(h)log(`「${t.title}」${h}`,id)},()=>{})}
 function setSt(id,st){const t=S.tasks[id];if(!t||t.status===st)return;const p={status:st},now=Date.now();if(st==='doing'){p.startedBy=S.me||'';p.startedAt=now;if(!AS(t).length&&S.me){p.assignee=S.me;p.assignees=[S.me]}}if(st==='done'){p.doneBy=S.me||'';p.doneAt=now}else if(t.status==='done'){p.doneBy='';p.doneAt=0}upd(id,p,`を「${STN[st]}」に変更`)}
 
@@ -819,8 +819,9 @@ function updIdea(id,p){const x=S.ideas[id];if(!x)return;S.ideas[id]={...x,...p};
 /* ---------- お知らせ ---------- */
 let seenAt=+(store.get('tb-seen')||0),actsReady=false;const knownActs=new Set();const baseTitle=document.title;
 const forMe=a=>{if(!S.me)return false;const t=S.tasks[a.taskId],nm=mem(S.me)?.name;return !!((t&&AS(t).includes(S.me))||(nm&&String(a.text||'').includes(nm)))};
-const nKind=a=>{const t=String(a.text||'');if(/^相談「/.test(t))return /」に[^」]*を投稿$/.test(t)?'相談への返信':/」を投稿$/.test(t)?'新しい相談':'';return /^「.*」を作成$/.test(t)?'新しいタスク':''};
-const notifs=()=>S.acts.filter(a=>a.by&&a.by!==S.me&&nKind(a)).slice(0,40);
+const nKind=a=>{const t=String(a.text||'');if(/の担当に.+を追加$/.test(t)||/の担当を全員にした$/.test(t))return '担当の割り当て';if(/^相談「/.test(t))return /」に[^」]*を投稿$/.test(t)?'相談への返信':/」を投稿$/.test(t)?'新しい相談':'';return /^「.*」を作成$/.test(t)?'新しいタスク':''};
+const asgTo=(text,by)=>{const t=String(text||'');if(/の担当を全員にした$/.test(t))return Object.keys(S.members).filter(i=>i!==by);const m=t.match(/の担当に(.+)を追加$/);if(!m)return [];return Object.keys(S.members).filter(i=>S.members[i].name===m[1])};
+const notifs=()=>S.acts.filter(a=>a.by&&a.by!==S.me&&nKind(a)&&(nKind(a)!=='担当の割り当て'||asgTo(a.text,a.by).includes(S.me))).slice(0,40);
 function drawBell(){const n=notifs().filter(a=>a.at>seenAt).length,b=$('#bellN');b.hidden=!n;b.textContent=n>99?'99+':String(n);document.title=(n?`(${n}) `:'')+baseTitle;
  const pb=$('#npPerm');pb.hidden=S.push!=='off';$('#npSt').innerHTML=S.push==='on'?'<b>✓ この端末に通知が届きます</b>（新しいタスク・相談のとき）':S.push==='off'?'「通知を受け取る」を押すと、アプリを閉じていても新しいタスク・相談の通知が届きます':S.push==='ios'?'iPhoneは、Safariの共有ボタン→「ホーム画面に追加」したアプリから開くと通知を受け取れます':'';
  if($('#np').hidden)return;
@@ -828,7 +829,7 @@ function drawBell(){const n=notifs().filter(a=>a.at>seenAt).length,b=$('#bellN')
 function markSeen(){seenAt=Date.now();store.set('tb-seen',String(seenAt));drawBell()}
 function closeNp(){if($('#np').hidden)return;$('#np').hidden=true;markSeen()}
 function onActs(){if(!actsReady){S.acts.forEach(a=>knownActs.add(a.id));actsReady=true;return}
- for(const a of S.acts.slice().reverse()){if(knownActs.has(a.id))continue;knownActs.add(a.id);if(!a.by||a.by===S.me||!nKind(a))continue;const msg=`${mname(a.by)}が${a.text}`;
+ for(const a of S.acts.slice().reverse()){if(knownActs.has(a.id))continue;knownActs.add(a.id);if(!a.by||a.by===S.me||!nKind(a)||(nKind(a)==='担当の割り当て'&&!asgTo(a.text,a.by).includes(S.me)))continue;const msg=`${mname(a.by)}が${a.text}`;
   toast('お知らせ：'+msg);}}
 
 function vAct(){const g={};S.acts.forEach(a=>{const d=new Date(a.at);const k=(d.getMonth()+1)+'月'+d.getDate()+'日';(g[k]=g[k]||[]).push(a)});$('#actAll').innerHTML=Object.keys(g).length?Object.entries(g).map(([k,a])=>`<h3 style="margin:10px 0 4px">${k}</h3>${actHTML(a)}`).join(''):'<div class="empty">まだ動きはありません</div>'}
