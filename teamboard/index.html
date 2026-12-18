@@ -48,6 +48,18 @@ header{background:var(--band);color:#fff;padding:18px 16px 0}
 .qa button{min-width:92px}
 .hint{font-size:13px;color:#c3cbe2;margin-top:8px;min-height:24px;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
 .hint b{background:#ffffff1c;color:#fff;border-radius:6px;padding:1px 7px;font-weight:500}
+.bell{margin-left:auto;position:relative;flex:none;width:42px;height:42px;min-height:0;padding:0;border-radius:50%;background:#ffffff12;border:1px solid #ffffff30;color:#fff}
+.bell svg{width:20px;height:20px}
+.bell i{position:absolute;top:-5px;right:-5px;background:var(--acc);color:#fff;font:700 11px/18px "Red Hat Text",sans-serif;min-width:18px;height:18px;border-radius:9px;padding:0 5px;font-style:normal;text-align:center}
+.bell~.me{margin-left:0}
+.np{position:fixed;z-index:60;right:max(12px,env(safe-area-inset-right));top:calc(70px + env(safe-area-inset-top));width:min(400px,calc(100vw - 24px));max-height:70vh;overflow:auto;background:var(--pn);color:var(--ink);border:1px solid var(--ln);border-radius:16px;box-shadow:0 18px 40px -16px #040c2299}
+.nph{display:flex;align-items:center;gap:8px;padding:12px 14px;border-bottom:1px solid var(--ln);position:sticky;top:0;background:var(--pn)}
+.nph b{flex:1;font-size:16px}.nph button{min-height:34px;padding:2px 10px;font-size:13px}
+.ni2{display:flex;gap:10px;padding:10px 14px;border-bottom:1px solid var(--ln);font-size:14px;align-items:flex-start}
+.ni2[data-open]{cursor:pointer}.ni2:last-child{border:0}
+.ni2.new{background:color-mix(in srgb,var(--acc) 8%,var(--pn))}
+.ni2 .av{width:28px;height:28px;font-size:12px}
+.forme{color:var(--acc);font-weight:700}
 nav{display:flex;gap:2px;margin-top:14px;overflow-x:auto;scrollbar-width:none}
 nav a{flex:none;color:#c3cbe2;text-decoration:none;padding:11px 15px;border-radius:12px 12px 0 0;white-space:nowrap;font-weight:500}
 nav a.on{background:var(--bg);color:var(--ink);font-weight:700}
@@ -56,8 +68,9 @@ nav a i{font-style:normal;font-size:12px;background:var(--acc);color:#fff;border
  header{padding-left:max(12px,env(safe-area-inset-left));padding-right:max(12px,env(safe-area-inset-right))}
  .top{gap:8px;flex-wrap:nowrap}
  .logo{font-size:20px;flex:none}
- .me{padding:3px 10px 3px 3px;min-height:36px;font-size:14px;max-width:38vw;margin-left:auto}
+ .me{padding:3px 10px 3px 3px;min-height:36px;font-size:14px;max-width:30vw;margin-left:auto}
  .me #meName{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ .bell{width:36px;height:36px}.bell svg{width:18px;height:18px}
  .lo{font-size:12px;padding:4px 9px;min-height:34px;flex:none;white-space:nowrap}
  .lo .lg{display:none}
  .qa{margin-top:12px}.qa input{padding:12px 14px;font-size:16px}.qa button{min-width:72px}
@@ -92,6 +105,7 @@ header{padding-top:max(18px,env(safe-area-inset-top))}
 <header><div class="hw">
   <div class="top">
     <div class="logo">チーム<span>.</span>ボード</div>
+    <button class="bell" id="bellBtn" type="button" aria-label="お知らせ"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><i id="bellN" hidden></i></button>
     <button class="me" id="meBtn" type="button"><span class="av" id="meAv">?</span><span id="meName">あなたは？</span></button>
     <button class="lo" id="invite" type="button">招待<span class="lg">リンクをコピー</span></button>
   </div>
@@ -586,6 +600,7 @@ input[type=date]::-webkit-date-and-time-value{text-align:left}
     <button type="button" class="danger" id="dDel">このタスクを削除</button>
   </aside>
 </div>
+<div class="np" id="np" hidden role="dialog" aria-label="お知らせ"><div class="nph"><b>お知らせ</b><button type="button" id="npPerm" hidden>通知を出す</button><button type="button" id="npAll">すべて既読</button></div><div id="npList"></div></div>
 <div id="dlgs"></div>
 
 <script src="config.js?v=3"></script>
@@ -787,6 +802,21 @@ function vIdeas(){$$('[data-isort]').forEach(b=>b.classList.toggle('on',b.datase
   ${open?`<div class="cms">${cm.map(c=>`<p><b>${esc(mname(c.by))}</b>　${esc(c.text)} <span class="sm mut">${esc(ago(c.at))}</span></p>`).join('')}<form data-icf="${esc(x.id)}"><input placeholder="コメントを書く" aria-label="コメント"><button type="submit">送信</button></form></div>`:''}</div>`}).join(''):'<div class="empty">まだアイデアはありません。上の欄に気軽に書いてみましょう。</div>'}
 function updIdea(id,p){const x=S.ideas[id];if(!x)return;S.ideas[id]={...x,...p};render();w('ideas/'+id,()=>db.doc('ideas/'+id).update(p))}
 
+/* ---------- お知らせ ---------- */
+let seenAt=+(store.get('tb-seen')||0),actsReady=false;const knownActs=new Set();const baseTitle=document.title;
+const forMe=a=>{if(!S.me)return false;const t=S.tasks[a.taskId],nm=mem(S.me)?.name;return !!((t&&AS(t).includes(S.me))||(nm&&String(a.text||'').includes(nm)))};
+const notifs=()=>S.acts.filter(a=>a.by&&a.by!==S.me).slice(0,40);
+function drawBell(){const n=notifs().filter(a=>a.at>seenAt).length,b=$('#bellN');b.hidden=!n;b.textContent=n>99?'99+':String(n);document.title=(n?`(${n}) `:'')+baseTitle;
+ const pb=$('#npPerm');pb.hidden=!('Notification' in window)||Notification.permission!=='default';
+ if($('#np').hidden)return;
+ $('#npList').innerHTML=notifs().map(a=>`<div class="ni2${a.at>seenAt?' new':''}"${a.taskId&&S.tasks[a.taskId]?` data-open="${esc(a.taskId)}"`:''}>${av(a.by)}<div><div><b>${esc(mname(a.by))}</b>が${esc(a.text)}</div><div class="sm mut">${forMe(a)?'<span class="forme">あなたのタスク</span> ・ ':''}${esc(ago(a.at))}</div></div></div>`).join('')||'<div class="empty" style="margin:12px">まだお知らせはありません</div>'}
+function markSeen(){seenAt=Date.now();store.set('tb-seen',String(seenAt));drawBell()}
+function closeNp(){if($('#np').hidden)return;$('#np').hidden=true;markSeen()}
+function onActs(){if(!actsReady){S.acts.forEach(a=>knownActs.add(a.id));actsReady=true;return}
+ for(const a of S.acts.slice().reverse()){if(knownActs.has(a.id))continue;knownActs.add(a.id);if(!a.by||a.by===S.me)continue;const msg=`${mname(a.by)}が${a.text}`;
+  if(forMe(a))toast('お知らせ：'+msg);
+  if(document.hidden&&'Notification' in window&&Notification.permission==='granted'){try{new Notification('チーム.ボード',{body:msg,tag:a.id})}catch(e){}}}}
+
 function vAct(){const g={};S.acts.forEach(a=>{const d=new Date(a.at);const k=(d.getMonth()+1)+'月'+d.getDate()+'日';(g[k]=g[k]||[]).push(a)});$('#actAll').innerHTML=Object.keys(g).length?Object.entries(g).map(([k,a])=>`<h3 style="margin:10px 0 4px">${k}</h3>${actHTML(a)}`).join(''):'<div class="empty">まだ動きはありません</div>'}
 
 /* ---------- drawer ---------- */
@@ -831,7 +861,7 @@ function draw(){rq=0;const m=mem(S.me);$('#meAv').outerHTML=S.me&&m?av(S.me).rep
  syncSel($('#fwho'),'<option value="">全員</option><option value="_none">未割り当て</option>'+Object.entries(S.members).map(([id,x])=>`<option value="${esc(id)}">${esc(x.name)}</option>`).join(''));
  const tags=[...new Set(Object.values(S.tasks).flatMap(t=>t.tags||[]))].sort();syncSel($('#ftag'),'<option value="">すべてのタグ</option>'+tags.map(x=>`<option value="${esc(x)}">#${esc(x)}</option>`).join(''));
  $('#fmine').classList.toggle('on',!!S.me&&S.f.who===S.me);$('#qaf').hidden=S.ro;$('#hint').hidden=S.ro;
- ({home:vHome,pick:vPick,board:vBoard,list:vList,calendar:vCal,talk:vTalk,ideas:vIdeas,files:vFiles,notes:vNotes,activity:vAct})[S.view]();if(S.open)drawDrawer();banners()}
+ drawBell();({home:vHome,pick:vPick,board:vBoard,list:vList,calendar:vCal,talk:vTalk,ideas:vIdeas,files:vFiles,notes:vNotes,activity:vAct})[S.view]();if(S.open)drawDrawer();banners()}
 function go(){const h=location.hash.slice(1);S.view=VIEWS.includes(h)?h:'home';render()}
 
 /* ---------- events ---------- */
@@ -901,6 +931,10 @@ $('#v-talk').addEventListener('click',e=>{const t=e.target,tp=S.topics[S.topic];
  if(t.closest('#tdDel')){confirmD(`相談「${tp.title}」を削除しますか？`).then(ok=>{if(!ok)return;S.topic=null;w('topics/'+tp.id,()=>db.doc('topics/'+tp.id).delete()).then(()=>{log(`相談「${tp.title}」を削除`);repsOf(tp.id).forEach(r=>db.doc('replies/'+r.id).delete().catch(()=>{}))},()=>{});render()});return}
 });
 $('#v-talk').addEventListener('submit',e=>{if(e.target.id!=='tdF')return;e.preventDefault();if(!S.me){pickMe();return}const v=$('#tdI').value.trim(),tp=S.topics[S.topic];if(!v||!tp)return;const id=nid(),now=Date.now();const r={topicId:tp.id,by:S.me,kind:S.rk,text:v,likes:[],at:now};S.replies[id]={id,...r};$('#tdI').value='';render();w('replies/'+id,()=>db.doc('replies/'+id).set(r)).then(()=>{log(`相談「${tp.title}」に${RK[r.kind][0]}を投稿`,tp.taskId);w('topics/'+tp.id,()=>db.doc('topics/'+tp.id).update({lastAt:now}))},()=>{})});
+$('#bellBtn').onclick=e=>{e.stopPropagation();const np=$('#np');if(np.hidden){np.hidden=false;drawBell()}else closeNp()};
+$('#npAll').onclick=()=>{markSeen()};
+$('#npPerm').onclick=()=>{try{Notification.requestPermission().then(p=>{toast(p==='granted'?'このブラウザで通知が出るようになりました':'通知は許可されませんでした');drawBell()})}catch(e){}};
+document.addEventListener('click',e=>{const np=$('#np');if(np.hidden)return;if(e.target.closest('#np')){if(e.target.closest('[data-open]'))closeNp();return}if(!e.target.closest('#bellBtn'))closeNp()},true);
 $('#calP').onclick=()=>{if(S.cal==='month'){const d=pd(S.month+'-01');d.setMonth(d.getMonth()-1);S.month=ds(d).slice(0,7)}else S.tlOff=(S.tlOff||0)-4;render()};
 $('#calN').onclick=()=>{if(S.cal==='month'){const d=pd(S.month+'-01');d.setMonth(d.getMonth()+1);S.month=ds(d).slice(0,7)}else S.tlOff=(S.tlOff||0)+4;render()};
 $('#calTd').onclick=()=>{S.month=today().slice(0,7);S.tlOff=0;render()};
@@ -953,7 +987,7 @@ function subscribe(){let slow=setTimeout(()=>{S.slow=true;banners()},10000);
  db.collection('topics').onSnapshot(mapIn('topics'),onErr('topics'));
  db.collection('replies').onSnapshot(mapIn('replies'),onErr('replies'));
  db.collection('ideas').onSnapshot(mapIn('ideas'),onErr('ideas'));
- db.collection('activity').orderBy('at','desc').limit(150).onSnapshot(s=>{S.acts=s.docs.map(d=>({id:d.id,...d.data()}));render()},onErr('activity'))}
+ db.collection('activity').orderBy('at','desc').limit(150).onSnapshot(s=>{S.acts=s.docs.map(d=>({id:d.id,...d.data()}));onActs();render()},onErr('activity'))}
 /* Supabase を、元のボードと同じ読み書きの形で使えるようにする小さな変換層。
    他の人の変更は、合言葉入りのチャンネルで即座に届く（届かなかった分は画面に戻ったときに読み直す）。 */
 function mkDB(sb,key){
