@@ -830,11 +830,24 @@ function updIdea(id,p){const x=S.ideas[id];if(!x)return;S.ideas[id]={...x,...p};
 /* ---------- お知らせ ---------- */
 let seenAt=+(store.get('tb-seen')||0),actsReady=false;const knownActs=new Set();const baseTitle=document.title;
 const forMe=a=>{if(!S.me)return false;const t=S.tasks[a.taskId],nm=mem(S.me)?.name;return !!((t&&AS(t).includes(S.me))||(nm&&String(a.text||'').includes(nm)))};
-const nKind=a=>{const t=String(a.text||'');if(/の担当に.+を追加$/.test(t)||/の担当を全員にした$/.test(t))return '担当の割り当て';if(/^相談「/.test(t))return /」に[^」]*を投稿$/.test(t)?'相談への返信':/」を投稿$/.test(t)?'新しい相談':'';return /^「.*」を作成$/.test(t)?'新しいタスク':''};
+const nKind=a=>{const t=String(a.text||'');
+ if(/の担当に.+を追加$/.test(t)||/の担当を全員にした$/.test(t))return '担当の割り当て';
+ if(/^相談「/.test(t))return /」に[^」]*を投稿$/.test(t)?'相談への返信':/」を投稿$/.test(t)?'新しい相談':'相談';
+ if(/^メンバー「/.test(t))return '';
+ if(/^「.*」を作成$/.test(t))return '新しいタスク';
+ if(/^アイデア「/.test(t))return 'アイデア';
+ if(/^ノート「/.test(t))return 'ノート';
+ if(/^(ファイル|リンク)「/.test(t))return 'ファイル';
+ if(/」にコメント$/.test(t))return 'コメント';
+ if(/を「(未着手|作業中|確認待ち|完了)」に変更$/.test(t))return '状態の変更';
+ if(/(を担当して作業中にした|に参加した|から抜けた|を手放した|の担当から.+を外した|の担当を全員外した|の担当を外した|の担当を.+に変更)/.test(t))return '担当の変更';
+ if(/^「.*」を削除$/.test(t))return 'タスクの削除';
+ if(/^「/.test(t))return 'タスクの更新';
+ return ''};
 const asgTo=(text,by)=>{const t=String(text||'');if(/の担当を全員にした$/.test(t))return Object.keys(S.members).filter(i=>i!==by);const m=t.match(/の担当に(.+)を追加$/);if(!m)return [];return Object.keys(S.members).filter(i=>S.members[i].name===m[1])};
 const notifs=()=>S.acts.filter(a=>a.by&&a.by!==S.me&&nKind(a)&&(nKind(a)!=='担当の割り当て'||asgTo(a.text,a.by).includes(S.me))).slice(0,40);
 function drawBell(){const n=notifs().filter(a=>a.at>seenAt).length,b=$('#bellN');b.hidden=!n;b.textContent=n>99?'99+':String(n);document.title=(n?`(${n}) `:'')+baseTitle;
- const pb=$('#npPerm');pb.hidden=S.push!=='off';$('#npSt').innerHTML=S.push==='on'?'<b>✓ この端末に通知が届きます</b>（新しいタスク・相談のとき）':S.push==='off'?'「通知を受け取る」を押すと、アプリを閉じていても新しいタスク・相談の通知が届きます':S.push==='ios'?'iPhoneは、Safariの共有ボタン→「ホーム画面に追加」したアプリから開くと通知を受け取れます':'';
+ const pb=$('#npPerm');pb.hidden=S.push!=='off';$('#npSt').innerHTML=S.push==='on'?'<b>✓ この端末に通知が届きます</b>（タスク・相談・コメントなどの動きがあったとき）':S.push==='off'?'「通知を受け取る」を押すと、アプリを閉じていてもタスクや相談などの動きが通知で届きます':S.push==='ios'?'iPhoneは、Safariの共有ボタン→「ホーム画面に追加」したアプリから開くと通知を受け取れます':'';
  if($('#np').hidden)return;
  $('#npList').innerHTML=notifs().map(a=>`<div class="ni2${a.at>seenAt?' new':''}"${/相談/.test(nKind(a))?' data-gotalk="1"':a.taskId&&S.tasks[a.taskId]?` data-open="${esc(a.taskId)}"`:''}>${av(a.by)}<div><div><b>${esc(mname(a.by))}</b>が${esc(a.text)}</div><div class="sm mut"><span class="forme">${esc(nKind(a))}</span>${forMe(a)?' ・ あなたも担当':''} ・ ${esc(ago(a.at))}</div></div></div>`).join('')||'<div class="empty" style="margin:12px">まだお知らせはありません</div>'}
 function markSeen(){seenAt=Date.now();store.set('tb-seen',String(seenAt));drawBell()}
