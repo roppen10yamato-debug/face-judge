@@ -1,8 +1,5 @@
-// ここに Supabase の 2 つの値を貼り付けてください（手順書のステップ3）。
-// Publishable key は公開しても大丈夫な鍵です（守りは招待リンクの合言葉が担当）。
-// 「secret」や「service_role」と書かれた鍵は絶対に貼らないでください。
-// ※合言葉はここには書きません。招待リンク（?team=〜）で配ります。
+// Supabase の接続先（公開して大丈夫な値です。合言葉はここには書きません）
 window.TEAM_CONFIG = {
-  SUPABASE_URL: "https://xxxxxxxxxxxx.supabase.co",
-  SUPABASE_KEY: "sb_publishable_xxxxxxxxxxxxxxxx"
+  SUPABASE_URL: "https://hkgzqgbnhrvghfjcztmo.supabase.co",
+  SUPABASE_KEY: "sb_publishable_cu9RWJnLlLOBmiC8590VFw_pJXUdwzn"
 };
