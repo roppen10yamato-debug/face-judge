@@ -526,6 +526,12 @@ main{padding:20px 16px 60px}
 @keyframes sl{from{transform:translateX(40px);opacity:0}}
 .drh{display:flex;align-items:center;gap:8px;position:sticky;top:0;z-index:2;background:var(--bg);box-shadow:0 -40px 0 0 var(--bg);margin:0 -20px;padding:calc(max(12px,var(--sat)) + 4px) 20px 10px;border-bottom:1px solid var(--ln)}
 #dX{min-height:44px;min-width:88px;font-weight:700}
+.drf{position:sticky;bottom:0;z-index:2;margin:0 -20px calc(-1*max(40px,env(safe-area-inset-bottom)));padding:10px 20px max(14px,env(safe-area-inset-bottom));background:var(--bg);border-top:1px solid var(--ln);box-shadow:0 40px 0 0 var(--bg)}
+.drf button{width:100%;min-height:52px;font-size:17px;font-weight:700;background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.pwa header{padding-top:max(54px,var(--sat))}
+body:has(#dw:not([hidden])) .toast{bottom:calc(96px + env(safe-area-inset-bottom))}
+.pwa .drh{padding-top:max(58px,calc(var(--sat) + 8px))}
+.pwa .np{top:calc(110px + var(--sat))}
 .drh span{font-size:13px;color:var(--mut);flex:1}
 #dT{font:700 22px/1.3 "Red Hat Display","Noto Sans JP",sans-serif;border:1px solid var(--ln);border-radius:12px;background:var(--pn);padding:10px 12px}
 .edl{font-size:13px;color:var(--mut);font-weight:500;display:flex;justify-content:space-between;gap:8px;margin-bottom:-8px}
@@ -599,6 +605,7 @@ input[type=date]::-webkit-date-and-time-value{text-align:left}
     <h4>履歴</h4>
     <div class="hs" id="dH"></div>
     <button type="button" class="danger" id="dDel">このタスクを削除</button>
+    <div class="drf"><button type="button" id="dX2">閉じる</button></div>
   </aside>
 </div>
 <div class="np" id="np" hidden role="dialog" aria-label="お知らせ"><div class="nph"><b>お知らせ</b><button type="button" id="npPerm" hidden>通知を出す</button><button type="button" id="npAll">すべて既読</button></div><div id="npList"></div></div>
@@ -957,7 +964,7 @@ $('#nT').addEventListener('input',nIn);$('#nB').addEventListener('input',nIn);
 $('#nPin').addEventListener('change',e=>{const id=S.note;if(id)w('notes/'+id,()=>db.doc('notes/'+id).update({pinned:e.target.checked}))});
 $('#nDel').onclick=async()=>{const id=S.note,n=S.notes[id];if(!n||!await confirmD(`ノート「${n.title||'無題'}」を削除しますか？`))return;clearTimeout(nTimer);nDirty=false;S.note=null;w('notes/'+id,()=>db.doc('notes/'+id).delete()).then(()=>log(`ノート「${n.title||'無題'}」を削除`),()=>{});render()};
 /* drawer */
-$('#dX').onclick=closeTask;$('#dwBg').onclick=closeTask;addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#dw').hidden&&!$('#dlgs .dlg')&&$('#addDlg').hidden)closeTask()});
+$('#dX').onclick=closeTask;$('#dX2').onclick=closeTask;$('#dwBg').onclick=closeTask;addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#dw').hidden&&!$('#dlgs .dlg')&&$('#addDlg').hidden)closeTask()});
 const cur=()=>S.tasks[S.open];
 $('#dT').addEventListener('change',e=>{saved();const v=e.target.value.trim();if(v&&cur()&&v!==cur().title)upd(S.open,{title:v},'のタイトルを変更')});
 $('#dDe').addEventListener('change',e=>{saved();if(cur())upd(S.open,{desc:e.target.value},'のメモを更新')});
