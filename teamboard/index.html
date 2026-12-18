@@ -57,7 +57,7 @@ header{background:var(--band);color:#fff;padding:18px 16px 0}
 .nph{display:flex;align-items:center;gap:8px;padding:12px 14px;border-bottom:1px solid var(--ln);position:sticky;top:0;background:var(--pn)}
 .nph b{flex:1;font-size:16px}.nph button{min-height:34px;padding:2px 10px;font-size:13px}
 .ni2{display:flex;gap:10px;padding:10px 14px;border-bottom:1px solid var(--ln);font-size:14px;align-items:flex-start}
-.ni2[data-open]{cursor:pointer}.ni2:last-child{border:0}
+.ni2[data-open],.ni2[data-gotalk]{cursor:pointer}.ni2:last-child{border:0}
 .ni2.new{background:color-mix(in srgb,var(--acc) 8%,var(--pn))}
 .ni2 .av{width:28px;height:28px;font-size:12px}
 .forme{color:var(--acc);font-weight:700}
@@ -806,16 +806,17 @@ function updIdea(id,p){const x=S.ideas[id];if(!x)return;S.ideas[id]={...x,...p};
 /* ---------- お知らせ ---------- */
 let seenAt=+(store.get('tb-seen')||0),actsReady=false;const knownActs=new Set();const baseTitle=document.title;
 const forMe=a=>{if(!S.me)return false;const t=S.tasks[a.taskId],nm=mem(S.me)?.name;return !!((t&&AS(t).includes(S.me))||(nm&&String(a.text||'').includes(nm)))};
-const notifs=()=>S.acts.filter(a=>a.by&&a.by!==S.me).slice(0,40);
+const nKind=a=>{const t=String(a.text||'');if(/^相談「/.test(t))return /」に[^」]*を投稿$/.test(t)?'相談への返信':/」を投稿$/.test(t)?'新しい相談':'';return /^「.*」を作成$/.test(t)?'新しいタスク':''};
+const notifs=()=>S.acts.filter(a=>a.by&&a.by!==S.me&&nKind(a)).slice(0,40);
 function drawBell(){const n=notifs().filter(a=>a.at>seenAt).length,b=$('#bellN');b.hidden=!n;b.textContent=n>99?'99+':String(n);document.title=(n?`(${n}) `:'')+baseTitle;
  const pb=$('#npPerm');pb.hidden=!('Notification' in window)||Notification.permission!=='default';
  if($('#np').hidden)return;
- $('#npList').innerHTML=notifs().map(a=>`<div class="ni2${a.at>seenAt?' new':''}"${a.taskId&&S.tasks[a.taskId]?` data-open="${esc(a.taskId)}"`:''}>${av(a.by)}<div><div><b>${esc(mname(a.by))}</b>が${esc(a.text)}</div><div class="sm mut">${forMe(a)?'<span class="forme">あなたのタスク</span> ・ ':''}${esc(ago(a.at))}</div></div></div>`).join('')||'<div class="empty" style="margin:12px">まだお知らせはありません</div>'}
+ $('#npList').innerHTML=notifs().map(a=>`<div class="ni2${a.at>seenAt?' new':''}"${/相談/.test(nKind(a))?' data-gotalk="1"':a.taskId&&S.tasks[a.taskId]?` data-open="${esc(a.taskId)}"`:''}>${av(a.by)}<div><div><b>${esc(mname(a.by))}</b>が${esc(a.text)}</div><div class="sm mut"><span class="forme">${esc(nKind(a))}</span>${forMe(a)?' ・ あなたも担当':''} ・ ${esc(ago(a.at))}</div></div></div>`).join('')||'<div class="empty" style="margin:12px">まだお知らせはありません</div>'}
 function markSeen(){seenAt=Date.now();store.set('tb-seen',String(seenAt));drawBell()}
 function closeNp(){if($('#np').hidden)return;$('#np').hidden=true;markSeen()}
 function onActs(){if(!actsReady){S.acts.forEach(a=>knownActs.add(a.id));actsReady=true;return}
- for(const a of S.acts.slice().reverse()){if(knownActs.has(a.id))continue;knownActs.add(a.id);if(!a.by||a.by===S.me)continue;const msg=`${mname(a.by)}が${a.text}`;
-  if(forMe(a))toast('お知らせ：'+msg);
+ for(const a of S.acts.slice().reverse()){if(knownActs.has(a.id))continue;knownActs.add(a.id);if(!a.by||a.by===S.me||!nKind(a))continue;const msg=`${mname(a.by)}が${a.text}`;
+  toast('お知らせ：'+msg);
   if(document.hidden&&'Notification' in window&&Notification.permission==='granted'){try{new Notification('チーム.ボード',{body:msg,tag:a.id})}catch(e){}}}}
 
 function vAct(){const g={};S.acts.forEach(a=>{const d=new Date(a.at);const k=(d.getMonth()+1)+'月'+d.getDate()+'日';(g[k]=g[k]||[]).push(a)});$('#actAll').innerHTML=Object.keys(g).length?Object.entries(g).map(([k,a])=>`<h3 style="margin:10px 0 4px">${k}</h3>${actHTML(a)}`).join(''):'<div class="empty">まだ動きはありません</div>'}
@@ -935,7 +936,7 @@ $('#v-talk').addEventListener('submit',e=>{if(e.target.id!=='tdF')return;e.preve
 $('#bellBtn').onclick=e=>{e.stopPropagation();const np=$('#np');if(np.hidden){np.hidden=false;drawBell()}else closeNp()};
 $('#npAll').onclick=()=>{markSeen()};
 $('#npPerm').onclick=()=>{try{Notification.requestPermission().then(p=>{toast(p==='granted'?'このブラウザで通知が出るようになりました':'通知は許可されませんでした');drawBell()})}catch(e){}};
-document.addEventListener('click',e=>{const np=$('#np');if(np.hidden)return;if(e.target.closest('#np')){if(e.target.closest('[data-open]'))closeNp();return}if(!e.target.closest('#bellBtn'))closeNp()},true);
+document.addEventListener('click',e=>{const np=$('#np');if(np.hidden)return;if(e.target.closest('#np')){if(e.target.closest('[data-gotalk]')){closeNp();location.hash='talk';return}if(e.target.closest('[data-open]'))closeNp();return}if(!e.target.closest('#bellBtn'))closeNp()},true);
 $('#calP').onclick=()=>{if(S.cal==='month'){const d=pd(S.month+'-01');d.setMonth(d.getMonth()-1);S.month=ds(d).slice(0,7)}else S.tlOff=(S.tlOff||0)-4;render()};
 $('#calN').onclick=()=>{if(S.cal==='month'){const d=pd(S.month+'-01');d.setMonth(d.getMonth()+1);S.month=ds(d).slice(0,7)}else S.tlOff=(S.tlOff||0)+4;render()};
 $('#calTd').onclick=()=>{S.month=today().slice(0,7);S.tlOff=0;render()};
