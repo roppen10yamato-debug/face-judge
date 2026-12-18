@@ -612,7 +612,7 @@ input[type=date]::-webkit-date-and-time-value{text-align:left}
     <div class="drf"><button type="button" id="dX2">閉じる</button></div>
   </aside>
 </div>
-<div class="np" id="np" hidden role="dialog" aria-label="お知らせ"><div class="nph"><b>お知らせ</b><button type="button" id="npPerm" hidden>通知を受け取る</button><button type="button" id="npTest" hidden>テスト送信</button><button type="button" id="npAll">すべて既読</button></div><div class="npst" id="npSt"></div><div id="npList"></div></div>
+<div class="np" id="np" hidden role="dialog" aria-label="お知らせ"><div class="nph"><b>お知らせ</b><button type="button" id="npPerm" hidden>通知を受け取る</button><button type="button" id="npAll">すべて既読</button></div><div class="npst" id="npSt"></div><div id="npList"></div></div>
 <div id="dlgs"></div>
 
 <script src="config.js?v=3"></script>
@@ -823,7 +823,7 @@ const nKind=a=>{const t=String(a.text||'');if(/の担当に.+を追加$/.test(t)
 const asgTo=(text,by)=>{const t=String(text||'');if(/の担当を全員にした$/.test(t))return Object.keys(S.members).filter(i=>i!==by);const m=t.match(/の担当に(.+)を追加$/);if(!m)return [];return Object.keys(S.members).filter(i=>S.members[i].name===m[1])};
 const notifs=()=>S.acts.filter(a=>a.by&&a.by!==S.me&&nKind(a)&&(nKind(a)!=='担当の割り当て'||asgTo(a.text,a.by).includes(S.me))).slice(0,40);
 function drawBell(){const n=notifs().filter(a=>a.at>seenAt).length,b=$('#bellN');b.hidden=!n;b.textContent=n>99?'99+':String(n);document.title=(n?`(${n}) `:'')+baseTitle;
- const pb=$('#npPerm');pb.hidden=S.push!=='off';$('#npTest').hidden=S.push!=='on';$('#npSt').innerHTML=S.push==='on'?'<b>✓ この端末に通知が届きます</b>（新しいタスク・相談のとき）':S.push==='off'?'「通知を受け取る」を押すと、アプリを閉じていても新しいタスク・相談の通知が届きます':S.push==='ios'?'iPhoneは、Safariの共有ボタン→「ホーム画面に追加」したアプリから開くと通知を受け取れます':'';
+ const pb=$('#npPerm');pb.hidden=S.push!=='off';$('#npSt').innerHTML=S.push==='on'?'<b>✓ この端末に通知が届きます</b>（新しいタスク・相談のとき）':S.push==='off'?'「通知を受け取る」を押すと、アプリを閉じていても新しいタスク・相談の通知が届きます':S.push==='ios'?'iPhoneは、Safariの共有ボタン→「ホーム画面に追加」したアプリから開くと通知を受け取れます':'';
  if($('#np').hidden)return;
  $('#npList').innerHTML=notifs().map(a=>`<div class="ni2${a.at>seenAt?' new':''}"${/相談/.test(nKind(a))?' data-gotalk="1"':a.taskId&&S.tasks[a.taskId]?` data-open="${esc(a.taskId)}"`:''}>${av(a.by)}<div><div><b>${esc(mname(a.by))}</b>が${esc(a.text)}</div><div class="sm mut"><span class="forme">${esc(nKind(a))}</span>${forMe(a)?' ・ あなたも担当':''} ・ ${esc(ago(a.at))}</div></div></div>`).join('')||'<div class="empty" style="margin:12px">まだお知らせはありません</div>'}
 function markSeen(){seenAt=Date.now();store.set('tb-seen',String(seenAt));drawBell()}
@@ -951,7 +951,6 @@ $('#v-talk').addEventListener('submit',e=>{if(e.target.id!=='tdF')return;e.preve
 $('#bellBtn').onclick=e=>{e.stopPropagation();const np=$('#np');if(np.hidden){np.hidden=false;drawBell()}else closeNp()};
 $('#npAll').onclick=()=>{markSeen()};
 $('#npPerm').onclick=()=>enablePush();
-$('#npTest').onclick=async()=>{toast('テスト通知を送っています…');const r=await pushSend({action:'notify',by:'',to:S.me?[S.me]:undefined,title:'チーム.ボード：テスト',body:'通知のテストです。これが見えていれば成功です',url:inviteURL()});if(!r){toast('通知係に届きませんでした（通信エラー）');return}if(r.error){toast('通知係のエラー：'+r.error);return}dialog('テスト結果',`<p style="margin:0">送信できた台数：<b>${esc(r.sent)}</b><br>失敗した台数：<b>${esc(r.failed)}</b>${r.errs?'<br>エラー：'+esc(JSON.stringify(r.errs)):''}</p><p class="sm mut" style="margin:0">送信できた台数が1以上なのに通知が来ない場合は、端末の通知設定を確認してください。</p>`,'閉じる')};
 document.addEventListener('click',e=>{const np=$('#np');if(np.hidden)return;if(e.target.closest('#np')){if(e.target.closest('[data-gotalk]')){closeNp();location.hash='talk';return}if(e.target.closest('[data-open]'))closeNp();return}if(!e.target.closest('#bellBtn'))closeNp()},true);
 $('#calP').onclick=()=>{if(S.cal==='month'){const d=pd(S.month+'-01');d.setMonth(d.getMonth()-1);S.month=ds(d).slice(0,7)}else S.tlOff=(S.tlOff||0)-4;render()};
 $('#calN').onclick=()=>{if(S.cal==='month'){const d=pd(S.month+'-01');d.setMonth(d.getMonth()+1);S.month=ds(d).slice(0,7)}else S.tlOff=(S.tlOff||0)+4;render()};
