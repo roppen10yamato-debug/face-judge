@@ -512,7 +512,10 @@ main{padding:20px 16px 60px}
 .drh{display:flex;align-items:center;gap:8px;position:sticky;top:calc(-1*max(18px,env(safe-area-inset-top)));z-index:2;background:var(--bg);margin:calc(-1*max(18px,env(safe-area-inset-top))) -20px 0;padding:max(12px,env(safe-area-inset-top)) 20px 10px;border-bottom:1px solid var(--ln)}
 #dX{min-height:44px;min-width:88px;font-weight:700}
 .drh span{font-size:13px;color:var(--mut);flex:1}
-#dT{font:700 22px/1.3 "Red Hat Display","Noto Sans JP",sans-serif;border:0;border-bottom:2px solid var(--ln);border-radius:0;background:transparent;padding:6px 2px}
+#dT{font:700 22px/1.3 "Red Hat Display","Noto Sans JP",sans-serif;border:1px solid var(--ln);border-radius:12px;background:var(--pn);padding:10px 12px}
+.edl{font-size:13px;color:var(--mut);font-weight:500;display:flex;justify-content:space-between;gap:8px;margin-bottom:-8px}
+.edl b{color:var(--ok);font-weight:700}
+#dDueC button{min-height:34px;padding:2px 11px;font-size:13.5px}
 .qacts{display:flex;gap:8px;flex-wrap:wrap}
 .qacts button{flex:1 1 140px}
 .fgd{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
@@ -552,6 +555,7 @@ input[type=date]::-webkit-date-and-time-value{text-align:left}
   <div class="bg" id="dwBg"></div>
   <aside class="dr" role="dialog" aria-label="タスクの詳細">
     <div class="drh"><span id="dMeta"></span><button type="button" id="dX">閉じる</button></div>
+    <div class="edl"><span>タスク名（押すと書き換えられます）</span><b id="dSaved"></b></div>
     <input id="dT" aria-label="タスク名">
     <div class="who2" id="dWho"></div>
     <div class="qacts"><button type="button" id="dMine">自分がやる（作業中にする）</button><button type="button" class="pri" id="dDone">完了にする</button></div>
@@ -562,6 +566,7 @@ input[type=date]::-webkit-date-and-time-value{text-align:left}
       <label>期限<input type="date" id="dDu"></label>
       <label>タグ（カンマ区切り）<input id="dTg" placeholder="UI, バグ"></label>
     </div>
+    <div class="fld"><span>期限をすぐ変える</span><div class="chips" id="dDueC"><button type="button" data-dd="any">いつでも</button><button type="button" data-dd="0">今日</button><button type="button" data-dd="1">明日</button><button type="button" data-dd="fri">今週中</button><button type="button" data-dd="7">来週</button></div></div>
     <div class="fld"><span>担当（何人でも選べます・もう一度押すと外れます）</span><div class="chips" id="dAs"></div></div>
     <label>詳細メモ<textarea id="dDe" rows="4" placeholder="やること、決まったこと、参考リンクなど"></textarea></label>
     <h4>チェックリスト <span class="pill" style="--c:var(--ok)" id="dCkP"></span></h4>
@@ -786,7 +791,8 @@ function vAct(){const g={};S.acts.forEach(a=>{const d=new Date(a.at);const k=(d.
 
 /* ---------- drawer ---------- */
 function openTask(id){if(!S.tasks[id])return;S.open=id;$('#dw').hidden=false;['dT','dDe','dTg','dS','dDu','dSt','dPr','dAs'].forEach(k=>$('#'+k).dataset.id='');drawDrawer();setTimeout(()=>$('#dX').focus(),30)}
-function closeTask(){S.open=null;$('#dw').hidden=true}
+function closeTask(){const a=document.activeElement;if(a&&$('#dw').contains(a)&&a.blur)a.blur();S.open=null;$('#dw').hidden=true}
+let svT;function saved(){const e=$('#dSaved');if(!e)return;e.textContent='✓ 保存しました';clearTimeout(svT);svT=setTimeout(()=>e.textContent='',2000)}
 function fillIf(el,v){if(document.activeElement!==el||el.dataset.id!==S.open){el.value=v;el.dataset.id=S.open}}
 function drawDrawer(){const t=S.tasks[S.open];if(!t){closeTask();return}
  $('#dMeta').innerHTML=`${stPill(t.status)} 作成 ${esc(mname(t.createdBy))} ・ ${esc(ago(t.createdAt))}`;
@@ -917,14 +923,15 @@ $('#nDel').onclick=async()=>{const id=S.note,n=S.notes[id];if(!n||!await confirm
 /* drawer */
 $('#dX').onclick=closeTask;$('#dwBg').onclick=closeTask;addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#dw').hidden&&!$('#dlgs .dlg')&&$('#addDlg').hidden)closeTask()});
 const cur=()=>S.tasks[S.open];
-$('#dT').addEventListener('change',e=>{const v=e.target.value.trim();if(v&&cur()&&v!==cur().title)upd(S.open,{title:v},'のタイトルを変更')});
-$('#dDe').addEventListener('change',e=>{if(cur())upd(S.open,{desc:e.target.value},'のメモを更新')});
-$('#dTg').addEventListener('change',e=>{if(cur())upd(S.open,{tags:e.target.value.split(/[,、，]/).map(x=>x.trim().replace(/^#/,'')).filter(Boolean)})});
-$('#dS').addEventListener('change',e=>{if(cur())upd(S.open,{start:e.target.value},e.target.value?`の開始日を${md(e.target.value)}に設定`:'の開始日を解除')});
-$('#dDu').addEventListener('change',e=>{if(cur())upd(S.open,{due:e.target.value},e.target.value?`の期限を${md(e.target.value)}に設定`:'の期限を解除')});
-$('#dSt').addEventListener('change',e=>setSt(S.open,e.target.value));
-$('#dPr').addEventListener('change',e=>{if(cur())upd(S.open,{priority:+e.target.value},`の重要度を「${PRI[e.target.value][0]}」に変更`)});
+$('#dT').addEventListener('change',e=>{saved();const v=e.target.value.trim();if(v&&cur()&&v!==cur().title)upd(S.open,{title:v},'のタイトルを変更')});
+$('#dDe').addEventListener('change',e=>{saved();if(cur())upd(S.open,{desc:e.target.value},'のメモを更新')});
+$('#dTg').addEventListener('change',e=>{saved();if(cur())upd(S.open,{tags:e.target.value.split(/[,、，]/).map(x=>x.trim().replace(/^#/,'')).filter(Boolean)})});
+$('#dS').addEventListener('change',e=>{saved();if(cur())upd(S.open,{start:e.target.value},e.target.value?`の開始日を${md(e.target.value)}に設定`:'の開始日を解除')});
+$('#dDu').addEventListener('change',e=>{saved();if(cur())upd(S.open,{due:e.target.value},e.target.value?`の期限を${md(e.target.value)}に設定`:'の期限を解除')});
+$('#dSt').addEventListener('change',e=>{saved();setSt(S.open,e.target.value)});
+$('#dPr').addEventListener('change',e=>{saved();if(cur())upd(S.open,{priority:+e.target.value},`の重要度を「${PRI[e.target.value][0]}」に変更`)});
 $('#dAs').addEventListener('click',e=>{const b=e.target.closest('[data-das]'),t=cur();if(!b||!t)return;const x=b.dataset.das,was=AS(t),all=Object.keys(S.members);if(x==='*'){const on=all.every(i=>was.includes(i)),a=on?[]:all;upd(t.id,{assignees:a,assignee:a[0]||''},on?'の担当を全員外した':'の担当を全員にした');return}const a=was.includes(x)?was.filter(y=>y!==x):[...was,x];upd(t.id,{assignees:a,assignee:a[0]||''},was.includes(x)?`の担当から${mname(x)}を外した`:`の担当に${mname(x)}を追加`)});
+$('#dDueC').addEventListener('click',e=>{const b=e.target.closest('[data-dd]'),t=cur();if(!b||!t)return;const k=b.dataset.dd,d=new Date().getDay(),v=k==='any'?'':addD(today(),k==='fri'?(5-d+7)%7:+k);saved();upd(t.id,{due:v},v?`の期限を${md(v)}に設定`:'の期限を「いつでも」にした')});
 $('#dMine').onclick=()=>{if(!S.me){pickMe();return}const t=cur();if(!t)return;const a=AS(t).includes(S.me)?AS(t):[...AS(t),S.me];const p={assignees:a,assignee:a[0]};if(t.status!=='doing'){p.status='doing';p.startedBy=S.me;p.startedAt=Date.now();if(t.status==='done'){p.doneBy='';p.doneAt=0}}upd(t.id,p,'を担当して作業中にした')};
 $('#dDone').onclick=()=>{const t=cur();if(t)setSt(t.id,t.status==='done'?'todo':'done')};
 $('#dCkF').addEventListener('submit',e=>{e.preventDefault();const v=$('#dCkI').value.trim(),t=cur();if(!v||!t)return;upd(t.id,{check:[...(t.check||[]),{t:v,done:false}]});$('#dCkI').value=''});
