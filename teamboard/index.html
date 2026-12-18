@@ -254,7 +254,7 @@ main{padding:20px 16px 60px}
 .wk{background:color-mix(in srgb,var(--p3) 10%,var(--pn));border:1px solid color-mix(in srgb,var(--p3) 30%,transparent);border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:6px}
 .wk .t{font-weight:700;cursor:pointer}
 .wk .m{font-size:12.5px;color:var(--mut);display:flex;gap:6px;flex-wrap:wrap;align-items:center}
-.wk .b{display:flex;gap:6px}.wk .b button{min-height:36px;padding:2px 10px;font-size:13.5px;flex:1}
+.wk .b{display:flex;gap:6px;flex-wrap:wrap}select.addto{min-height:34px;font-size:13.5px;padding:2px 8px;border-radius:10px;max-width:100%}.wk .b button{min-height:36px;padding:2px 10px;font-size:13.5px;flex:1}
 .pool{background:var(--pn);border:1px solid var(--ln);border-radius:var(--r);overflow:hidden;margin-bottom:22px}
 .pr{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 14px;border-bottom:1px solid var(--ln)}
 .pr:last-child{border:0}
@@ -794,13 +794,16 @@ const since=t=>t?ago(t).replace(/前$/,'前から'):'';
 function vPick(){const all=Object.values(S.tasks),open=all.filter(t=>t.status!=='done');
  const ms=Object.entries(S.members).sort((a,b)=>(b[0]===S.me)-(a[0]===S.me)||(a[1].at||0)-(b[1].at||0));
  $('#nowGrid').innerHTML=ms.length?ms.map(([id,m])=>{const w=open.filter(t=>AS(t).includes(id)&&t.status==='doing').sort(sorters.pri),rv=open.filter(t=>AS(t).includes(id)&&t.status==='review').length,me=id===S.me;
-  return `<div class="nc${me?' mine':''}"><div class="hd">${av(id)}<div><b>${esc(m.name)}${me?'（あなた）':''}</b><div class="sm mut">${w.length?'作業中 '+w.length+'件':'いま手が空いています'}${rv?' ・ 確認待ち'+rv+'件':''}</div></div></div>${w.length?w.map(t=>`<div class="wk"><span class="t" data-open="${esc(t.id)}">${esc(t.title)}</span><span class="m">${prPill(t.priority)}<span class="due${t.due&&diff(t.due)<0?' od':''}${t.due?'':' any'}">${esc(t.due?fmtDue(t.due):'いつでも')}</span><span>${esc(since(t.startedAt))}</span>${AS(t).length>1?`<span>一緒に：${esc(names(AS(t).filter(x=>x!==id)))}</span>`:''}</span>${!me&&S.me&&!AS(t).includes(S.me)?`<span class="b"><button type="button" data-take="${esc(t.id)}">自分も参加する</button></span>`:''}${me?`<span class="b"><button type="button" class="pri" data-finish="${esc(t.id)}">完了</button><button type="button" data-release="${esc(t.id)}">手放す</button></span>`:''}</div>`).join(''):'<div class="free">「まだ誰もやっていないタスク」から選べます</div>'}</div>`}).join(''):'<div class="empty">メンバーがまだいません</div>';
+  return `<div class="nc${me?' mine':''}"><div class="hd">${av(id)}<div><b>${esc(m.name)}${me?'（あなた）':''}</b><div class="sm mut">${w.length?'作業中 '+w.length+'件':'いま手が空いています'}${rv?' ・ 確認待ち'+rv+'件':''}</div></div></div>${w.length?w.map(t=>`<div class="wk"><span class="t" data-open="${esc(t.id)}">${esc(t.title)}</span><span class="m">${prPill(t.priority)}<span class="due${t.due&&diff(t.due)<0?' od':''}${t.due?'':' any'}">${esc(t.due?fmtDue(t.due):'いつでも')}</span><span>${esc(since(t.startedAt))}</span>${AS(t).length>1?`<span>一緒に：${esc(names(AS(t).filter(x=>x!==id)))}</span>`:''}</span>${me?`<span class="b"><button type="button" class="pri" data-finish="${esc(t.id)}">完了</button><button type="button" data-release="${esc(t.id)}">手放す</button></span>`:`<span class="b">${S.me&&!AS(t).includes(S.me)?`<button type="button" data-take="${esc(t.id)}">自分も参加する</button>`:''}<button type="button" data-kick="${esc(t.id)}|${esc(id)}">${esc(m.name)}を外す</button></span>`}${addSel(t)}</div>`).join(''):'<div class="free">「まだ誰もやっていないタスク」から選べます</div>'}</div>`}).join(''):'<div class="empty">メンバーがまだいません</div>';
  const row=(t,btn)=>`<div class="pr">${prPill(t.priority)}<div><div class="tt" data-open="${esc(t.id)}">${esc(t.title)}</div><div class="m"><span class="due${t.due&&diff(t.due)<0?' od':t.due&&diff(t.due)===0?' td':''}${t.due?'':' any'}">${esc(t.due?fmtDue(t.due):'いつでも')}</span>${t.createdBy?`<span>${av(t.createdBy)} ${esc(mname(t.createdBy))}が追加</span>`:''}${AS(t).length?`<span>担当：${esc(names(AS(t)))}</span>`:''}${(t.tags||[]).map(x=>'<span>#'+esc(x)+'</span>').join('')}</div></div>${btn}</div>`;
  const free=open.filter(t=>!AS(t).length&&t.status==='todo').sort(sorters.pri);
- $('#pool').innerHTML=free.length?free.map(t=>row(t,`<button type="button" class="take" data-take="${esc(t.id)}">これやる！</button>`)).join(''):'<div class="empty" style="border:0">いまは空です。上の「追加」から、やることを出し合いましょう。</div>';
+ $('#pool').innerHTML=free.length?free.map(t=>row(t,`<button type="button" class="take" data-take="${esc(t.id)}">これやる！</button>${addSel(t,'人を入れる…')}`)).join(''):'<div class="empty" style="border:0">いまは空です。上の「追加」から、やることを出し合いましょう。</div>';
  const wait=open.filter(t=>AS(t).length&&t.status==='todo').sort(sorters.pri);
- $('#pool2').innerHTML=wait.length?wait.map(t=>row(t,`<button type="button" class="take" data-take="${esc(t.id)}">${AS(t).includes(S.me)?'始める':'参加する'}</button>`)).join(''):'<div class="empty" style="border:0">ありません</div>'}
+ $('#pool2').innerHTML=wait.length?wait.map(t=>row(t,`<button type="button" class="take" data-take="${esc(t.id)}">${AS(t).includes(S.me)?'始める':'参加する'}</button>${addSel(t,'人を入れる…')}`)).join(''):'<div class="empty" style="border:0">ありません</div>'}
 function take(id){if(!S.me){pickMe();return}const t=S.tasks[id];if(!t)return;const was=AS(t),joining=was.length&&!was.includes(S.me),a=was.includes(S.me)?was:[...was,S.me];const p={assignees:a,assignee:a[0]};if(t.status!=='doing'){p.status='doing';p.startedBy=S.me;p.startedAt=Date.now()}if(t.status==='done'){p.doneBy='';p.doneAt=0}upd(id,p,joining?'に参加した':'を担当して作業中にした');toast(joining?`「${t.title}」に参加しました`:`「${t.title}」を始めました`)}
+function addSel(t,label){const o=Object.entries(S.members).filter(([i])=>!AS(t).includes(i));return o.length?`<select class="addto" data-addto="${esc(t.id)}" aria-label="担当を追加"><option value="">${label||'＋ほかの人を入れる…'}</option>${o.map(([i,m])=>`<option value="${esc(i)}">${esc(m.name)}</option>`).join('')}</select>`:''}
+function addTo(id,x){const t=S.tasks[id];if(!t||!S.members[x]||AS(t).includes(x))return;const a=[...AS(t),x];const p={assignees:a,assignee:a[0]};if(t.status!=='doing'){p.status='doing';p.startedBy=x;p.startedAt=Date.now()}if(t.status==='done'){p.doneBy='';p.doneAt=0}upd(id,p,`の担当に${mname(x)}を追加`)}
+async function kick(id,x){const t=S.tasks[id];if(!t||!AS(t).includes(x))return;if(!await confirmD(`「${t.title}」の担当から${mname(x)}を外しますか？`))return;const a=AS(t).filter(y=>y!==x);const p={assignees:a,assignee:a[0]||''};if(!a.length)p.status='todo';upd(id,p,`の担当から${mname(x)}を外した`)}
 function release(id){const t=S.tasks[id];if(!t)return;const a=AS(t).filter(x=>x!==S.me);const p={assignees:a,assignee:a[0]||''};if(!a.length)p.status='todo';upd(id,p,a.length?'から抜けた':'を手放した（誰でも取れる状態に）')}
 /* 追加ダイアログ */
 const AD={due:'any',pri:3,who:[],st:'todo'};
@@ -923,6 +926,7 @@ $('#ftag').addEventListener('change',e=>{S.f.tag=e.target.value;render()});
 $('#fsort').addEventListener('change',e=>{S.sort=e.target.value;render()});
 $('#fdone').addEventListener('change',e=>{S.f.done=e.target.checked;render()});
 $('#fmine').onclick=()=>{if(!S.me){pickMe();return}S.f.who=S.f.who===S.me?'':S.me;$('#fwho').value=S.f.who;render()};
+document.addEventListener('change',e=>{const s=e.target.closest&&e.target.closest('select.addto');if(s&&s.value){const v=s.value;s.value='';addTo(s.dataset.addto,v)}});
 document.addEventListener('click',e=>{const t=e.target;
  const tg=t.closest('[data-toggle]');if(tg){e.stopPropagation();const x=S.tasks[tg.dataset.toggle];if(x)setSt(x.id,x.status==='done'?'todo':'done');return}
  const df=t.closest('[data-delfile]');if(df){delFile(df.dataset.delfile);return}
@@ -931,6 +935,8 @@ document.addEventListener('click',e=>{const t=e.target;
  const tkb=t.closest('[data-take]');if(tkb){e.stopPropagation();take(tkb.dataset.take);return}
  const fin=t.closest('[data-finish]');if(fin){setSt(fin.dataset.finish,'done');toast('おつかれさま！完了にしました');return}
  const rel=t.closest('[data-release]');if(rel){release(rel.dataset.release);return}
+ const kk=t.closest('[data-kick]');if(kk){e.stopPropagation();const [a,b]=kk.dataset.kick.split('|');kick(a,b);return}
+ if(t.closest('select.addto')){e.stopPropagation();return}
  const ac=t.closest('[data-addcol]');if(ac){openAdd({status:ac.dataset.addcol});return}
  if(t.closest('select.cs'))return;
  if(innerWidth<700&&t.closest('.cal .chip')){const d=t.closest('[data-day]');if(d){S.calDay=d.dataset.day;render();setTimeout(()=>$('#cday')?.scrollIntoView({behavior:'smooth',block:'start'}),60);return}}
