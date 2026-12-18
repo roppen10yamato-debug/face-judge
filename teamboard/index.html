@@ -61,6 +61,10 @@ header{background:var(--band);color:#fff;padding:18px 16px 0}
 .ni2.new{background:color-mix(in srgb,var(--acc) 8%,var(--pn))}
 .ni2 .av{width:28px;height:28px;font-size:12px}
 .forme{color:var(--acc);font-weight:700}
+.npst{font-size:13px;color:var(--mut);padding:8px 14px;border-bottom:1px solid var(--ln);background:var(--pn2)}
+.npst:empty{display:none}
+.npst b{color:var(--ok)}
+#npPerm{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:700}
 nav{display:flex;gap:2px;margin-top:14px;overflow-x:auto;scrollbar-width:none}
 nav a{flex:none;color:#c3cbe2;text-decoration:none;padding:11px 15px;border-radius:12px 12px 0 0;white-space:nowrap;font-weight:500}
 nav a.on{background:var(--bg);color:var(--ink);font-weight:700}
@@ -608,7 +612,7 @@ input[type=date]::-webkit-date-and-time-value{text-align:left}
     <div class="drf"><button type="button" id="dX2">閉じる</button></div>
   </aside>
 </div>
-<div class="np" id="np" hidden role="dialog" aria-label="お知らせ"><div class="nph"><b>お知らせ</b><button type="button" id="npPerm" hidden>通知を出す</button><button type="button" id="npAll">すべて既読</button></div><div id="npList"></div></div>
+<div class="np" id="np" hidden role="dialog" aria-label="お知らせ"><div class="nph"><b>お知らせ</b><button type="button" id="npPerm" hidden>通知を受け取る</button><button type="button" id="npAll">すべて既読</button></div><div class="npst" id="npSt"></div><div id="npList"></div></div>
 <div id="dlgs"></div>
 
 <script src="config.js?v=3"></script>
@@ -659,7 +663,7 @@ const stPill=s=>{const x=ST.find(a=>a[0]===s)||ST[0];return `<span class="pill" 
 /* ---------- writes ---------- */
 const Q={};
 function w(path,fn){if(!db){toast('保存先に接続できていません');return Promise.reject()}if(S.ro){toast('閲覧のみの権限です');return Promise.reject()}const p=(Q[path]||Promise.resolve()).catch(()=>{}).then(fn);Q[path]=p;p.catch(err);return p}
-function log(text,taskId,by){if(!db||S.ro)return;const id=nid();db.doc('activity/'+id).set({by:by||S.me||'',text,taskId:taskId||'',at:Date.now()}).catch(()=>{})}
+function log(text,taskId,by){if(!db||S.ro)return;const id=nid();db.doc('activity/'+id).set({by:by||S.me||'',text,taskId:taskId||'',at:Date.now()}).catch(()=>{});const k=nKind({text});if(k)pushSend({action:'notify',by:by||S.me||'',title:'チーム.ボード：'+k,body:`${mname(by||S.me)}が${text}`,tag:id,url:inviteURL()+(/相談/.test(k)?'#talk':taskId?'#board':'')})}
 function createTask(o){const id=nid(),now=Date.now();const t={title:'新しいタスク',desc:'',status:'todo',priority:3,assignee:'',assignees:[],start:'',due:'',tags:[],check:[],comments:[],hist:[{by:S.me||'',text:'作成',at:now}],createdBy:S.me||'',createdAt:now,updatedBy:S.me||'',updatedAt:now,...o};w('tasks/'+id,()=>db.doc('tasks/'+id).set(t)).then(()=>log(`「${t.title}」を作成`,id),()=>{});return id}
 function upd(id,patch,h){const t=S.tasks[id];if(!t)return;const now=Date.now();const full={...patch,updatedAt:now,updatedBy:S.me||''};if(h)full.hist=[...(t.hist||[]),{by:S.me||'',text:h,at:now}].slice(-40);S.tasks[id]={...t,...full};render();w('tasks/'+id,()=>db.doc('tasks/'+id).update(full)).then(()=>{if(h)log(`「${t.title}」${h}`,id)},()=>{})}
 function setSt(id,st){const t=S.tasks[id];if(!t||t.status===st)return;const p={status:st},now=Date.now();if(st==='doing'){p.startedBy=S.me||'';p.startedAt=now;if(!AS(t).length&&S.me){p.assignee=S.me;p.assignees=[S.me]}}if(st==='done'){p.doneBy=S.me||'';p.doneAt=now}else if(t.status==='done'){p.doneBy='';p.doneAt=0}upd(id,p,`を「${STN[st]}」に変更`)}
@@ -818,15 +822,14 @@ const forMe=a=>{if(!S.me)return false;const t=S.tasks[a.taskId],nm=mem(S.me)?.na
 const nKind=a=>{const t=String(a.text||'');if(/^相談「/.test(t))return /」に[^」]*を投稿$/.test(t)?'相談への返信':/」を投稿$/.test(t)?'新しい相談':'';return /^「.*」を作成$/.test(t)?'新しいタスク':''};
 const notifs=()=>S.acts.filter(a=>a.by&&a.by!==S.me&&nKind(a)).slice(0,40);
 function drawBell(){const n=notifs().filter(a=>a.at>seenAt).length,b=$('#bellN');b.hidden=!n;b.textContent=n>99?'99+':String(n);document.title=(n?`(${n}) `:'')+baseTitle;
- const pb=$('#npPerm');pb.hidden=!('Notification' in window)||Notification.permission!=='default';
+ const pb=$('#npPerm');pb.hidden=S.push!=='off';$('#npSt').innerHTML=S.push==='on'?'<b>✓ この端末に通知が届きます</b>（新しいタスク・相談のとき）':S.push==='off'?'「通知を受け取る」を押すと、アプリを閉じていても新しいタスク・相談の通知が届きます':S.push==='ios'?'iPhoneは、Safariの共有ボタン→「ホーム画面に追加」したアプリから開くと通知を受け取れます':'';
  if($('#np').hidden)return;
  $('#npList').innerHTML=notifs().map(a=>`<div class="ni2${a.at>seenAt?' new':''}"${/相談/.test(nKind(a))?' data-gotalk="1"':a.taskId&&S.tasks[a.taskId]?` data-open="${esc(a.taskId)}"`:''}>${av(a.by)}<div><div><b>${esc(mname(a.by))}</b>が${esc(a.text)}</div><div class="sm mut"><span class="forme">${esc(nKind(a))}</span>${forMe(a)?' ・ あなたも担当':''} ・ ${esc(ago(a.at))}</div></div></div>`).join('')||'<div class="empty" style="margin:12px">まだお知らせはありません</div>'}
 function markSeen(){seenAt=Date.now();store.set('tb-seen',String(seenAt));drawBell()}
 function closeNp(){if($('#np').hidden)return;$('#np').hidden=true;markSeen()}
 function onActs(){if(!actsReady){S.acts.forEach(a=>knownActs.add(a.id));actsReady=true;return}
  for(const a of S.acts.slice().reverse()){if(knownActs.has(a.id))continue;knownActs.add(a.id);if(!a.by||a.by===S.me||!nKind(a))continue;const msg=`${mname(a.by)}が${a.text}`;
-  toast('お知らせ：'+msg);
-  if(document.hidden&&'Notification' in window&&Notification.permission==='granted'){try{new Notification('チーム.ボード',{body:msg,tag:a.id})}catch(e){}}}}
+  toast('お知らせ：'+msg);}}
 
 function vAct(){const g={};S.acts.forEach(a=>{const d=new Date(a.at);const k=(d.getMonth()+1)+'月'+d.getDate()+'日';(g[k]=g[k]||[]).push(a)});$('#actAll').innerHTML=Object.keys(g).length?Object.entries(g).map(([k,a])=>`<h3 style="margin:10px 0 4px">${k}</h3>${actHTML(a)}`).join(''):'<div class="empty">まだ動きはありません</div>'}
 
@@ -854,7 +857,7 @@ function drawDrawer(){const t=S.tasks[S.open];if(!t){closeTask();return}
 async function pickMe(){const ms=Object.entries(S.members);const r=await dialog('あなたは誰ですか？',`${ms.length?`<div class="mems">${ms.map(([id,m])=>`<button type="button" data-pick="${esc(id)}">${av(id)}${esc(m.name)}</button>`).join('')}</div><p class="sm mut" style="margin:0">一覧にいなければ、名前を入れて追加：</p>`:'<p class="sm mut" style="margin:0">最初のメンバーとして名前を登録します。</p>'}<label>名前<input name="name" maxlength="20" placeholder="例）たろう"></label>`,'この名前で参加');
  if(r?.picked){setMe(r.picked);return}if(r&&r.name.trim()){const id=await addMember(r.name.trim());if(id)setMe(id)}}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-pick]');if(!b)return;const f=b.closest('form');const inp=document.createElement('input');inp.type='hidden';inp.name='picked';inp.value=b.dataset.pick;f.append(inp);f.requestSubmit()});
-function setMe(id){S.me=id;store.set('tb-me-'+TEAM,id);render()}
+function setMe(id){S.me=id;store.set('tb-me-'+TEAM,id);render();if(S.push==='on')checkPush()}
 async function addMember(name,color){if(!db){toast('保存先に接続できていません');return null}const id=nid();const used=Object.values(S.members).map(m=>m.color);color=color||COLORS.find(c=>!used.includes(c))||COLORS[Object.keys(S.members).length%COLORS.length];try{await w('members/'+id,()=>db.doc('members/'+id).set({name,color,at:Date.now()}));log(`メンバー「${name}」を追加`,'',S.me||id);return id}catch(e){return null}}
 async function editMember(id){const m=mem(id);if(!m)return;const r=await dialog('メンバーを編集',`<label>名前<input name="name" maxlength="20" value="${esc(m.name)}"></label><label>色</label><div class="sw">${COLORS.map(c=>`<button type="button" data-sw="${c}" class="${c===m.color?'on':''}" style="background:${c}" aria-label="色"></button>`).join('')}</div><input type="hidden" name="color" value="${esc(m.color)}"><label>このメンバーを<select name="act"><option value="keep">残す</option><option value="del">削除する（担当からも外れます）</option></select></label>`,'保存');if(!r)return;if(r.act==='del'){if(!await confirmD(`メンバー「${m.name}」を削除しますか？`))return;Object.values(S.tasks).filter(t=>AS(t).includes(id)).forEach(t=>{const a=AS(t).filter(x=>x!==id);upd(t.id,{assignees:a,assignee:a[0]||''})});if(S.me===id){S.me=null}w('members/'+id,()=>db.doc('members/'+id).delete()).then(()=>log(`メンバー「${m.name}」を削除`),()=>{});return}if(r.name.trim())w('members/'+id,()=>db.doc('members/'+id).update({name:r.name.trim(),color:r.color}))}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-sw]');if(!b)return;const f=b.closest('form');f.querySelectorAll('[data-sw]').forEach(x=>x.classList.toggle('on',x===b));f.querySelector('[name=color]').value=b.dataset.sw});
@@ -946,7 +949,7 @@ $('#v-talk').addEventListener('click',e=>{const t=e.target,tp=S.topics[S.topic];
 $('#v-talk').addEventListener('submit',e=>{if(e.target.id!=='tdF')return;e.preventDefault();if(!S.me){pickMe();return}const v=$('#tdI').value.trim(),tp=S.topics[S.topic];if(!v||!tp)return;const id=nid(),now=Date.now();const r={topicId:tp.id,by:S.me,kind:S.rk,text:v,likes:[],at:now};S.replies[id]={id,...r};$('#tdI').value='';render();w('replies/'+id,()=>db.doc('replies/'+id).set(r)).then(()=>{log(`相談「${tp.title}」に${RK[r.kind][0]}を投稿`,tp.taskId);w('topics/'+tp.id,()=>db.doc('topics/'+tp.id).update({lastAt:now}))},()=>{})});
 $('#bellBtn').onclick=e=>{e.stopPropagation();const np=$('#np');if(np.hidden){np.hidden=false;drawBell()}else closeNp()};
 $('#npAll').onclick=()=>{markSeen()};
-$('#npPerm').onclick=()=>{try{Notification.requestPermission().then(p=>{toast(p==='granted'?'このブラウザで通知が出るようになりました':'通知は許可されませんでした');drawBell()})}catch(e){}};
+$('#npPerm').onclick=()=>enablePush();
 document.addEventListener('click',e=>{const np=$('#np');if(np.hidden)return;if(e.target.closest('#np')){if(e.target.closest('[data-gotalk]')){closeNp();location.hash='talk';return}if(e.target.closest('[data-open]'))closeNp();return}if(!e.target.closest('#bellBtn'))closeNp()},true);
 $('#calP').onclick=()=>{if(S.cal==='month'){const d=pd(S.month+'-01');d.setMonth(d.getMonth()-1);S.month=ds(d).slice(0,7)}else S.tlOff=(S.tlOff||0)-4;render()};
 $('#calN').onclick=()=>{if(S.cal==='month'){const d=pd(S.month+'-01');d.setMonth(d.getMonth()+1);S.month=ds(d).slice(0,7)}else S.tlOff=(S.tlOff||0)+4;render()};
@@ -1053,7 +1056,20 @@ async function init(){const C=window.TEAM_CONFIG||{};
  uid=store.get('tb-device')||nid();store.set('tb-device',uid);
  db=mkDB(sb,TEAM);assets=mkAssets(sb);S.ready.boot=true;
  S.me=store.get('tb-me-'+TEAM)||null;
- subscribe();render()}
+ subscribe();render();checkPush()}
+/* ---------- プッシュ通知 ---------- */
+const FN=()=>(window.TEAM_CONFIG?.SUPABASE_URL||'')+'/functions/v1/notify';
+function pushSend(b){if(!TEAM)return Promise.resolve(null);return fetch(FN(),{method:'POST',headers:{'content-type':'application/json','x-team-key':TEAM},body:JSON.stringify(b),keepalive:true}).then(r=>r.json()).catch(()=>null)}
+const isIOS=/iPhone|iPad|iPod/.test(navigator.userAgent),isApp=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+const b64u=s=>{const p='='.repeat((4-s.length%4)%4),b=atob((s+p).replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from(b,c=>c.charCodeAt(0))};
+async function checkPush(){if(!('serviceWorker' in navigator)||!('PushManager' in window)||!('Notification' in window)){S.push=isIOS&&!isApp?'ios':'none';drawBell();return}
+ try{const reg=await navigator.serviceWorker.ready;const sub=await reg.pushManager.getSubscription();S.push=sub&&Notification.permission==='granted'?'on':'off';if(sub&&S.me)pushSend({action:'subscribe',member:S.me,sub:sub.toJSON()})}catch(e){S.push='off'}drawBell()}
+async function enablePush(){if(!S.me){pickMe();return}if(S.push==='ios'||S.push==='none'){toast(S.push==='ios'?'iPhoneは「ホーム画面に追加」したアプリから開いてください':'この端末・ブラウザは通知に対応していません');return}
+ try{const perm=await Notification.requestPermission();if(perm!=='granted'){toast('通知が許可されませんでした。端末の設定で通知をオンにしてください');return}
+  toast('通知を設定中…');const r=await fetch(FN()+'?action=key',{headers:{'x-team-key':TEAM}});const j=await r.json();if(!j.publicKey)throw new Error(j.error||'鍵を取得できませんでした');
+  const reg=await navigator.serviceWorker.ready;let sub=await reg.pushManager.getSubscription();if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u(j.publicKey)});
+  const res=await pushSend({action:'subscribe',member:S.me,sub:sub.toJSON()});if(!res||!res.ok)throw new Error(res?.error||'登録できませんでした');
+  S.push='on';drawBell();toast('この端末に通知が届くようになりました')}catch(e){toast('通知の設定に失敗しました：'+(e?.message||e))}}
 function start(){go();hint();init()}
 if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 start();
