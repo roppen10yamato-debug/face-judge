@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ja"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>チーム開発ボード</title>
 <meta name="theme-color" content="#0b1f4b">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -49,9 +49,23 @@ header{background:var(--band);color:#fff;padding:18px 16px 0}
 .hint{font-size:13px;color:#c3cbe2;margin-top:8px;min-height:24px;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
 .hint b{background:#ffffff1c;color:#fff;border-radius:6px;padding:1px 7px;font-weight:500}
 nav{display:flex;gap:2px;margin-top:14px;overflow-x:auto;scrollbar-width:none}
-nav a{color:#c3cbe2;text-decoration:none;padding:11px 15px;border-radius:12px 12px 0 0;white-space:nowrap;font-weight:500}
+nav a{flex:none;color:#c3cbe2;text-decoration:none;padding:11px 15px;border-radius:12px 12px 0 0;white-space:nowrap;font-weight:500}
 nav a.on{background:var(--bg);color:var(--ink);font-weight:700}
 nav a i{font-style:normal;font-size:12px;background:var(--acc);color:#fff;border-radius:999px;padding:0 6px;margin-left:4px}
+@media(max-width:640px){
+ header{padding-left:max(12px,env(safe-area-inset-left));padding-right:max(12px,env(safe-area-inset-right))}
+ .top{gap:8px;flex-wrap:nowrap}
+ .logo{font-size:20px;flex:none}
+ .me{padding:3px 10px 3px 3px;min-height:36px;font-size:14px;max-width:38vw;margin-left:auto}
+ .me #meName{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ .lo{font-size:12px;padding:4px 9px;min-height:34px;flex:none;white-space:nowrap}
+ .lo .lg{display:none}
+ .qa{margin-top:12px}.qa input{padding:12px 14px;font-size:16px}.qa button{min-width:72px}
+ .hint{display:none}
+ nav{margin-top:10px;margin-left:-12px;margin-right:-12px;padding:0 12px;scroll-snap-type:x proximity}
+ nav a{padding:10px 13px;font-size:15px;scroll-snap-align:start}
+ main{padding:14px 12px 60px}
+}
 .banner{background:color-mix(in srgb,var(--p2) 16%,var(--pn));border:1px solid color-mix(in srgb,var(--p2) 40%,transparent);border-radius:12px;padding:10px 14px;margin:14px 0 0;font-size:14px}
 </style>
 <style>
@@ -79,7 +93,7 @@ header{padding-top:max(18px,env(safe-area-inset-top))}
   <div class="top">
     <div class="logo">チーム<span>.</span>ボード</div>
     <button class="me" id="meBtn" type="button"><span class="av" id="meAv">?</span><span id="meName">あなたは？</span></button>
-    <button class="lo" id="invite" type="button">招待リンクをコピー</button>
+    <button class="lo" id="invite" type="button">招待<span class="lg">リンクをコピー</span></button>
   </div>
   <form class="qa" id="qaf" autocomplete="off">
     <input id="quick" placeholder="タスクを追加…  例）ログイン画面を作る @たろう !高 #UI 12/25" aria-label="タスクを素早く追加">
@@ -797,7 +811,7 @@ function banners(){const b=[];if(S.ro)b.push('この招待リンクでは保存�
 let rq=0;const render=()=>{if(!rq)rq=requestAnimationFrame(draw)};
 function syncSel(el,opts){if(el.dataset.o===opts||document.activeElement===el)return;const v=el.value;el.innerHTML=opts;el.dataset.o=opts;el.value=v}
 function draw(){rq=0;const m=mem(S.me);$('#meAv').outerHTML=S.me&&m?av(S.me).replace('class="av"','class="av" id="meAv"'):'<span class="av" id="meAv">?</span>';$('#meName').textContent=m?m.name:'あなたは？';
- $$('#nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===S.view));const od=Object.values(S.tasks).filter(t=>t.status!=='done'&&t.due&&diff(t.due)<0).length;const ha=$('#nav [data-v=home]');ha.innerHTML='ホーム'+(od?`<i>${od}</i>`:'');const ot=Object.values(S.topics).filter(x=>x.status!=='resolved').length;$('#nav [data-v=talk]').innerHTML='相談・意見'+(ot?`<i>${ot}</i>`:'');
+ $$('#nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===S.view));if(S.lastNav!==S.view){S.lastNav=S.view;$('#nav a.on')?.scrollIntoView({block:'nearest',inline:'center'})}const od=Object.values(S.tasks).filter(t=>t.status!=='done'&&t.due&&diff(t.due)<0).length;const ha=$('#nav [data-v=home]');ha.innerHTML='ホーム'+(od?`<i>${od}</i>`:'');const ot=Object.values(S.topics).filter(x=>x.status!=='resolved').length;$('#nav [data-v=talk]').innerHTML='相談・意見'+(ot?`<i>${ot}</i>`:'');
  VIEWS.forEach(v=>$('#v-'+v).hidden=v!==S.view);$('#tb').hidden=!['board','list','calendar'].includes(S.view);$('#fsort').hidden=$('#fdoneL').hidden=S.view!=='list';
  syncSel($('#fwho'),'<option value="">全員</option><option value="_none">未割り当て</option>'+Object.entries(S.members).map(([id,x])=>`<option value="${esc(id)}">${esc(x.name)}</option>`).join(''));
  const tags=[...new Set(Object.values(S.tasks).flatMap(t=>t.tags||[]))].sort();syncSel($('#ftag'),'<option value="">すべてのタグ</option>'+tags.map(x=>`<option value="${esc(x)}">#${esc(x)}</option>`).join(''));
