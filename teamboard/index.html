@@ -1058,7 +1058,7 @@ async function init(){const C=window.TEAM_CONFIG||{};
  S.me=store.get('tb-me-'+TEAM)||null;
  subscribe();render();checkPush()}
 /* ---------- プッシュ通知 ---------- */
-const FN=()=>(window.TEAM_CONFIG?.SUPABASE_URL||'')+'/functions/v1/notify';
+const FN=()=>(window.TEAM_CONFIG?.SUPABASE_URL||'')+'/functions/v1/'+(window.TEAM_CONFIG?.NOTIFY_FN||'h-notify');
 function pushSend(b){if(!TEAM)return Promise.resolve(null);return fetch(FN(),{method:'POST',headers:{'content-type':'application/json','x-team-key':TEAM},body:JSON.stringify(b),keepalive:true}).then(r=>r.json()).catch(()=>null)}
 const isIOS=/iPhone|iPad|iPod/.test(navigator.userAgent),isApp=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
 const b64u=s=>{const p='='.repeat((4-s.length%4)%4),b=atob((s+p).replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from(b,c=>c.charCodeAt(0))};
