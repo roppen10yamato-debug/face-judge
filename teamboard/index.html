@@ -507,14 +507,18 @@ main{padding:20px 16px 60px}
 <style>
 .dw{position:fixed;inset:0;z-index:50;display:flex;justify-content:flex-end}
 .dw .bg{position:absolute;inset:0;background:#040c22a0}
-.dr{position:relative;width:min(640px,100%);height:100%;background:var(--bg);overflow-y:auto;padding:18px 20px 40px;display:flex;flex-direction:column;gap:14px;animation:sl .18s ease-out}
+.dr{position:relative;width:min(640px,100%);height:100%;background:var(--bg);overflow-y:auto;overflow-x:hidden;padding:max(18px,env(safe-area-inset-top)) max(20px,env(safe-area-inset-right)) max(40px,env(safe-area-inset-bottom)) 20px;display:flex;flex-direction:column;gap:14px;animation:sl .18s ease-out}
 @keyframes sl{from{transform:translateX(40px);opacity:0}}
-.drh{display:flex;align-items:center;gap:8px}
+.drh{display:flex;align-items:center;gap:8px;position:sticky;top:calc(-1*max(18px,env(safe-area-inset-top)));z-index:2;background:var(--bg);margin:calc(-1*max(18px,env(safe-area-inset-top))) -20px 0;padding:max(12px,env(safe-area-inset-top)) 20px 10px;border-bottom:1px solid var(--ln)}
+#dX{min-height:44px;min-width:88px;font-weight:700}
 .drh span{font-size:13px;color:var(--mut);flex:1}
 #dT{font:700 22px/1.3 "Red Hat Display","Noto Sans JP",sans-serif;border:0;border-bottom:2px solid var(--ln);border-radius:0;background:transparent;padding:6px 2px}
 .qacts{display:flex;gap:8px;flex-wrap:wrap}
 .qacts button{flex:1 1 140px}
 .fgd{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+input[type=date]{-webkit-appearance:none;appearance:none;display:block;min-width:0;max-width:100%;min-height:44px;text-align:left}
+input[type=date]::-webkit-date-and-time-value{text-align:left}
+.fgd>label{min-width:0}
 .fgd label,.dr>label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mut);font-weight:500}
 .dr h4{font-size:16px;display:flex;gap:8px;align-items:center}
 .cl{display:flex;flex-direction:column;gap:4px}
@@ -760,7 +764,7 @@ const WD='日月火水木金土';
 function drawAdd(){$$('#aDue [data-due]').forEach(b=>b.classList.toggle('on',b.dataset.due===AD.due));$('#aDate').hidden=AD.due!=='pick';
  const d=dueOf(AD.due);$('#aDueL').textContent=AD.due==='any'?'→ 期限なし（いつでもOK）':d?`→ ${md(d)}（${WD[pd(d).getDay()]}）まで`:'→ 日付を選んでください';
  $$('#aPri [data-pri]').forEach(b=>b.classList.toggle('on',+b.dataset.pri===AD.pri));
- $('#aWho').innerHTML=`<button type="button" data-who="" class="${AD.who.length?'':'on'}">まだ決めない（誰でも）</button>`+Object.entries(S.members).map(([id,m])=>`<button type="button" data-who="${esc(id)}" class="${AD.who.includes(id)?'on':''}" style="--c:${esc(m.color||'#8892aa')}">${av(id)}${esc(m.name)}${id===S.me?'（自分）':''}</button>`).join('')}
+ $('#aWho').innerHTML=`<button type="button" data-who="" class="${AD.who.length?'':'on'}">まだ決めない（誰でも）</button>`+(Object.keys(S.members).length>1?`<button type="button" data-who="*" class="${Object.keys(S.members).every(i=>AD.who.includes(i))?'on':''}">全員</button>`:'')+Object.entries(S.members).map(([id,m])=>`<button type="button" data-who="${esc(id)}" class="${AD.who.includes(id)?'on':''}" style="--c:${esc(m.color||'#8892aa')}">${av(id)}${esc(m.name)}${id===S.me?'（自分）':''}</button>`).join('')}
 function openAdd(o={}){if(!S.me){pickMe();return}AD.due=o.due?(o.dueKey||'pick'):'any';AD.pri=o.priority||3;AD.who=(o.assignees||[]).slice();AD.st=o.status||'todo';AD.tags=o.tags||[];
  $('#aT').value=o.title||'';$('#aD').value='';$('#aDate').value=o.due||'';$('#addDlg').hidden=false;drawAdd();setTimeout(()=>(o.title?$('#addF .pri'):$('#aT')).focus(),40)}
 function closeAdd(){$('#addDlg').hidden=true;AD.fromIdea=null}
@@ -787,7 +791,7 @@ function fillIf(el,v){if(document.activeElement!==el||el.dataset.id!==S.open){el
 function drawDrawer(){const t=S.tasks[S.open];if(!t){closeTask();return}
  $('#dMeta').innerHTML=`${stPill(t.status)} 作成 ${esc(mname(t.createdBy))} ・ ${esc(ago(t.createdAt))}`;
  fillIf($('#dT'),t.title||'');fillIf($('#dDe'),t.desc||'');fillIf($('#dTg'),(t.tags||[]).join(', '));fillIf($('#dS'),t.start||'');fillIf($('#dDu'),t.due||'');fillIf($('#dSt'),t.status);fillIf($('#dPr'),String(t.priority||3));
- $('#dAs').innerHTML=Object.entries(S.members).map(([id,m])=>`<button type="button" data-das="${esc(id)}" class="${AS(t).includes(id)?'on':''}" style="--c:${esc(m.color||'#8892aa')}">${av(id)}${esc(m.name)}</button>`).join('')||'<span class="sm mut">メンバーがいません</span>';
+ $('#dAs').innerHTML=(Object.keys(S.members).length>1?`<button type="button" data-das="*" class="${Object.keys(S.members).every(i=>AS(t).includes(i))?'on':''}">全員</button>`:'')+Object.entries(S.members).map(([id,m])=>`<button type="button" data-das="${esc(id)}" class="${AS(t).includes(id)?'on':''}" style="--c:${esc(m.color||'#8892aa')}">${av(id)}${esc(m.name)}</button>`).join('')||'<span class="sm mut">メンバーがいません</span>';
  $('#dWho').innerHTML=[AS(t).length&&`担当：<b>${esc(names(AS(t)))}</b>`,t.startedBy&&`着手：${esc(mname(t.startedBy))}（${esc(ago(t.startedAt))}）`,t.doneBy&&t.status==='done'&&`完了：<b style="color:var(--ok)">${esc(mname(t.doneBy))}</b>（${esc(ago(t.doneAt))}）`,`最終更新：${esc(mname(t.updatedBy))}（${esc(ago(t.updatedAt))}）`].filter(Boolean).map(x=>`<span>${x}</span>`).join('');
  $('#dDone').textContent=t.status==='done'?'未完了に戻す':'完了にする';
  const ck=t.check||[];$('#dCkP').textContent=ck.length?ck.filter(c=>c.done).length+'/'+ck.length:'';
@@ -805,7 +809,7 @@ async function pickMe(){const ms=Object.entries(S.members);const r=await dialog(
 document.addEventListener('click',e=>{const b=e.target.closest('[data-pick]');if(!b)return;const f=b.closest('form');const inp=document.createElement('input');inp.type='hidden';inp.name='picked';inp.value=b.dataset.pick;f.append(inp);f.requestSubmit()});
 function setMe(id){S.me=id;store.set('tb-me-'+TEAM,id);render()}
 async function addMember(name,color){if(!db){toast('保存先に接続できていません');return null}const id=nid();const used=Object.values(S.members).map(m=>m.color);color=color||COLORS.find(c=>!used.includes(c))||COLORS[Object.keys(S.members).length%COLORS.length];try{await w('members/'+id,()=>db.doc('members/'+id).set({name,color,at:Date.now()}));log(`メンバー「${name}」を追加`,'',S.me||id);return id}catch(e){return null}}
-async function editMember(id){const m=mem(id);if(!m)return;const r=await dialog('メンバーを編集',`<label>名前<input name="name" maxlength="20" value="${esc(m.name)}"></label><label>色</label><div class="sw">${COLORS.map(c=>`<button type="button" data-sw="${c}" class="${c===m.color?'on':''}" style="background:${c}" aria-label="色"></button>`).join('')}</div><input type="hidden" name="color" value="${esc(m.color)}">`,'保存');if(r&&r.name.trim())w('members/'+id,()=>db.doc('members/'+id).update({name:r.name.trim(),color:r.color}))}
+async function editMember(id){const m=mem(id);if(!m)return;const r=await dialog('メンバーを編集',`<label>名前<input name="name" maxlength="20" value="${esc(m.name)}"></label><label>色</label><div class="sw">${COLORS.map(c=>`<button type="button" data-sw="${c}" class="${c===m.color?'on':''}" style="background:${c}" aria-label="色"></button>`).join('')}</div><input type="hidden" name="color" value="${esc(m.color)}"><label>このメンバーを<select name="act"><option value="keep">残す</option><option value="del">削除する（担当からも外れます）</option></select></label>`,'保存');if(!r)return;if(r.act==='del'){if(!await confirmD(`メンバー「${m.name}」を削除しますか？`))return;Object.values(S.tasks).filter(t=>AS(t).includes(id)).forEach(t=>{const a=AS(t).filter(x=>x!==id);upd(t.id,{assignees:a,assignee:a[0]||''})});if(S.me===id){S.me=null}w('members/'+id,()=>db.doc('members/'+id).delete()).then(()=>log(`メンバー「${m.name}」を削除`),()=>{});return}if(r.name.trim())w('members/'+id,()=>db.doc('members/'+id).update({name:r.name.trim(),color:r.color}))}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-sw]');if(!b)return;const f=b.closest('form');f.querySelectorAll('[data-sw]').forEach(x=>x.classList.toggle('on',x===b));f.querySelector('[name=color]').value=b.dataset.sw});
 async function addLink(taskId){const r=await dialog('リンクを追加','<label>URL（https://〜）<input name="url" type="url" required placeholder="https://drive.google.com/..."></label><label>表示名<input name="name" placeholder="例）デザイン案（Figma）"></label><label>メモ（任意）<input name="note"></label>','追加');if(!r)return;const url=r.url.trim();if(!/^https:\/\//.test(url)){toast('https:// で始まるURLを入れてください');return}const id=nid();const name=r.name.trim()||url.replace(/^https:\/\//,'').slice(0,60);w('files/'+id,()=>db.doc('files/'+id).set({name,url,kind:'link',note:r.note.trim(),taskId:taskId||'',by:S.me||'',at:Date.now()})).then(()=>log(`リンク「${name}」を追加`,taskId),()=>{})}
 async function upload(list,taskId){if(!assets){toast('この表示ではファイルをアップロードできません。リンクで追加してください');return}if(!db)return;for(const f of list){toast(`「${f.name}」をアップロード中…`);try{const a=await assets.upload(f);const id=nid();await w('files/'+id,()=>db.doc('files/'+id).set({name:f.name,assetId:a.id,type:a.contentType||f.type||'',size:a.sizeBytes||f.size||0,kind:'file',taskId:taskId||'',by:S.me||'',at:Date.now()}));log(`ファイル「${f.name}」を追加`,taskId);toast(`「${f.name}」を追加しました`)}catch(e){if(e)toast(e.code==='unsupported_type'?e.message:'アップロードできませんでした：'+(e.message||e))}}}
@@ -828,7 +832,7 @@ function go(){const h=location.hash.slice(1);S.view=VIEWS.includes(h)?h:'home';r
 addEventListener('hashchange',go);
 $('#quick').addEventListener('input',hint);
 $('#qaf').addEventListener('submit',e=>{e.preventDefault();const v=$('#quick').value.trim();const r=v?parseQ(v):{};openAdd({title:r.title||'',priority:r.priority,assignees:r.assignees,due:r.due,tags:r.tags,status:S.pendingSt||'todo'});S.pendingSt=null});
-$('#addF').addEventListener('click',e=>{const b=e.target.closest('[data-due],[data-pri],[data-who]');if(!b)return;if(b.dataset.due!=null){AD.due=b.dataset.due;if(AD.due==='pick')setTimeout(()=>{const d=$('#aDate');d.focus();try{d.showPicker()}catch(x){}},30)}if(b.dataset.pri)AD.pri=+b.dataset.pri;if(b.dataset.who!=null){const x=b.dataset.who;AD.who=x===''?[]:AD.who.includes(x)?AD.who.filter(y=>y!==x):[...AD.who,x]}drawAdd()});
+$('#addF').addEventListener('click',e=>{const b=e.target.closest('[data-due],[data-pri],[data-who]');if(!b)return;if(b.dataset.due!=null){AD.due=b.dataset.due;if(AD.due==='pick')setTimeout(()=>{const d=$('#aDate');d.focus();try{d.showPicker()}catch(x){}},30)}if(b.dataset.pri)AD.pri=+b.dataset.pri;if(b.dataset.who!=null){const x=b.dataset.who,all=Object.keys(S.members);AD.who=x==='*'?(all.every(i=>AD.who.includes(i))?[]:all.slice()):x===''?[]:AD.who.includes(x)?AD.who.filter(y=>y!==x):[...AD.who,x]}drawAdd()});
 $('#aDate').addEventListener('change',drawAdd);
 $('#aX').onclick=closeAdd;$('#addDlg').addEventListener('click',e=>{if(e.target.id==='addDlg')closeAdd()});
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#addDlg').hidden)closeAdd()});
@@ -920,7 +924,7 @@ $('#dS').addEventListener('change',e=>{if(cur())upd(S.open,{start:e.target.value
 $('#dDu').addEventListener('change',e=>{if(cur())upd(S.open,{due:e.target.value},e.target.value?`の期限を${md(e.target.value)}に設定`:'の期限を解除')});
 $('#dSt').addEventListener('change',e=>setSt(S.open,e.target.value));
 $('#dPr').addEventListener('change',e=>{if(cur())upd(S.open,{priority:+e.target.value},`の重要度を「${PRI[e.target.value][0]}」に変更`)});
-$('#dAs').addEventListener('click',e=>{const b=e.target.closest('[data-das]'),t=cur();if(!b||!t)return;const x=b.dataset.das,was=AS(t),a=was.includes(x)?was.filter(y=>y!==x):[...was,x];upd(t.id,{assignees:a,assignee:a[0]||''},was.includes(x)?`の担当から${mname(x)}を外した`:`の担当に${mname(x)}を追加`)});
+$('#dAs').addEventListener('click',e=>{const b=e.target.closest('[data-das]'),t=cur();if(!b||!t)return;const x=b.dataset.das,was=AS(t),all=Object.keys(S.members);if(x==='*'){const on=all.every(i=>was.includes(i)),a=on?[]:all;upd(t.id,{assignees:a,assignee:a[0]||''},on?'の担当を全員外した':'の担当を全員にした');return}const a=was.includes(x)?was.filter(y=>y!==x):[...was,x];upd(t.id,{assignees:a,assignee:a[0]||''},was.includes(x)?`の担当から${mname(x)}を外した`:`の担当に${mname(x)}を追加`)});
 $('#dMine').onclick=()=>{if(!S.me){pickMe();return}const t=cur();if(!t)return;const a=AS(t).includes(S.me)?AS(t):[...AS(t),S.me];const p={assignees:a,assignee:a[0]};if(t.status!=='doing'){p.status='doing';p.startedBy=S.me;p.startedAt=Date.now();if(t.status==='done'){p.doneBy='';p.doneAt=0}}upd(t.id,p,'を担当して作業中にした')};
 $('#dDone').onclick=()=>{const t=cur();if(t)setSt(t.id,t.status==='done'?'todo':'done')};
 $('#dCkF').addEventListener('submit',e=>{e.preventDefault();const v=$('#dCkI').value.trim(),t=cur();if(!v||!t)return;upd(t.id,{check:[...(t.check||[]),{t:v,done:false}]});$('#dCkI').value=''});
