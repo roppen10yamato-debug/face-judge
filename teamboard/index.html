@@ -13,7 +13,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@700;900&family=Red+Hat+Text:wght@400;500;700&family=Noto+Sans+JP:wght@400;500;700;900&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#eef1f7,#070f26);--pn:light-dark(#fff,#0e1b3d);--pn2:light-dark(#f5f7fb,#132350);--ink:light-dark(#0b1f4b,#e9edf7);--mut:light-dark(#56627f,#a0abc8);--ln:light-dark(#d9deea,#24345f);--band:light-dark(#0b1f4b,#040c22);--acc:#e0115f;--p1:#e0115f;--p2:#e8710a;--p3:#2f6fe0;--p4:#8892aa;--ok:#0f9b74;--r:14px}
+:root{--sat:env(safe-area-inset-top,0px);color-scheme:light dark;--bg:light-dark(#eef1f7,#070f26);--pn:light-dark(#fff,#0e1b3d);--pn2:light-dark(#f5f7fb,#132350);--ink:light-dark(#0b1f4b,#e9edf7);--mut:light-dark(#56627f,#a0abc8);--ln:light-dark(#d9deea,#24345f);--band:light-dark(#0b1f4b,#040c22);--acc:#e0115f;--p1:#e0115f;--p2:#e8710a;--p3:#2f6fe0;--p4:#8892aa;--ok:#0f9b74;--r:14px}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:15.5px/1.55 "Red Hat Text","Noto Sans JP",system-ui,sans-serif;overflow-x:clip}
@@ -34,7 +34,8 @@ button.danger{color:var(--p1);border-color:color-mix(in srgb,var(--p1) 40%,trans
 .card{background:var(--pn);border:1px solid var(--ln);border-radius:var(--r);padding:18px}
 .card h3{font-size:18px;margin-bottom:12px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-</style></head><body>
+</style><script>{const r=document.documentElement,sa=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;if(sa){r.classList.add('pwa');const d=document.createElement('div');d.style.cssText='position:fixed;top:0;height:0;padding-top:env(safe-area-inset-top,0px);visibility:hidden';r.appendChild(d);const v=parseFloat(getComputedStyle(d).paddingTop)||0;d.remove();if(v<20&&/iPhone|iPad|iPod/.test(navigator.userAgent))r.style.setProperty('--sat','50px')}}</script>
+</head><body>
 
 <style>
 header{background:var(--band);color:#fff;padding:18px 16px 0}
@@ -52,7 +53,7 @@ header{background:var(--band);color:#fff;padding:18px 16px 0}
 .bell svg{width:20px;height:20px}
 .bell i{position:absolute;top:-5px;right:-5px;background:var(--acc);color:#fff;font:700 11px/18px "Red Hat Text",sans-serif;min-width:18px;height:18px;border-radius:9px;padding:0 5px;font-style:normal;text-align:center}
 .bell~.me{margin-left:0}
-.np{position:fixed;z-index:60;right:max(12px,env(safe-area-inset-right));top:calc(70px + env(safe-area-inset-top));width:min(400px,calc(100vw - 24px));max-height:70vh;overflow:auto;background:var(--pn);color:var(--ink);border:1px solid var(--ln);border-radius:16px;box-shadow:0 18px 40px -16px #040c2299}
+.np{position:fixed;z-index:60;right:max(12px,env(safe-area-inset-right));top:calc(70px + var(--sat));width:min(400px,calc(100vw - 24px));max-height:70vh;overflow:auto;background:var(--pn);color:var(--ink);border:1px solid var(--ln);border-radius:16px;box-shadow:0 18px 40px -16px #040c2299}
 .nph{display:flex;align-items:center;gap:8px;padding:12px 14px;border-bottom:1px solid var(--ln);position:sticky;top:0;background:var(--pn)}
 .nph b{flex:1;font-size:16px}.nph button{min-height:34px;padding:2px 10px;font-size:13px}
 .ni2{display:flex;gap:10px;padding:10px 14px;border-bottom:1px solid var(--ln);font-size:14px;align-items:flex-start}
@@ -91,7 +92,7 @@ nav a i{font-style:normal;font-size:12px;background:var(--acc);color:#fff;border
 .login .ghost{color:#fff;border-color:#ffffff40}
 .login .msg{background:#ffffff14;border-radius:10px;padding:10px 12px;font-size:14px}
 .lo{gap:0;background:transparent;color:#c3cbe2;border-color:#ffffff30;min-height:36px;padding:4px 12px;font-size:13px}
-header{padding-top:max(18px,env(safe-area-inset-top))}
+header{padding-top:max(18px,var(--sat))}
 </style>
 <div class="login" id="login" hidden>
   <form id="lf" autocomplete="off">
@@ -521,9 +522,9 @@ main{padding:20px 16px 60px}
 <style>
 .dw{position:fixed;inset:0;z-index:50;display:flex;justify-content:flex-end}
 .dw .bg{position:absolute;inset:0;background:#040c22a0}
-.dr{position:relative;width:min(640px,100%);height:100%;background:var(--bg);overflow-y:auto;overflow-x:hidden;padding:max(18px,env(safe-area-inset-top)) max(20px,env(safe-area-inset-right)) max(40px,env(safe-area-inset-bottom)) 20px;display:flex;flex-direction:column;gap:14px;animation:sl .18s ease-out}
+.dr{position:relative;width:min(640px,100%);height:100%;background:var(--bg);overflow-y:auto;overflow-x:hidden;padding:0 max(20px,env(safe-area-inset-right)) max(40px,env(safe-area-inset-bottom)) 20px;display:flex;flex-direction:column;gap:14px;animation:sl .18s ease-out}
 @keyframes sl{from{transform:translateX(40px);opacity:0}}
-.drh{display:flex;align-items:center;gap:8px;position:sticky;top:calc(-1*max(18px,env(safe-area-inset-top)));z-index:2;background:var(--bg);margin:calc(-1*max(18px,env(safe-area-inset-top))) -20px 0;padding:max(12px,env(safe-area-inset-top)) 20px 10px;border-bottom:1px solid var(--ln)}
+.drh{display:flex;align-items:center;gap:8px;position:sticky;top:0;z-index:2;background:var(--bg);box-shadow:0 -40px 0 0 var(--bg);margin:0 -20px;padding:calc(max(12px,var(--sat)) + 4px) 20px 10px;border-bottom:1px solid var(--ln)}
 #dX{min-height:44px;min-width:88px;font-weight:700}
 .drh span{font-size:13px;color:var(--mut);flex:1}
 #dT{font:700 22px/1.3 "Red Hat Display","Noto Sans JP",sans-serif;border:1px solid var(--ln);border-radius:12px;background:var(--pn);padding:10px 12px}
