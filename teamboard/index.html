@@ -120,10 +120,8 @@ header{padding-top:max(18px,var(--sat))}
   </form>
   <div class="hint" id="hint">Enterで詳しく設定できます。先に書くなら：<b>@名前</b>担当 <b>!緊急 !高 !中 !低</b>重要度 <b>#タグ</b> <b>12/25・明日・来週</b>期限（スペースで区切る）</div>
   <nav id="nav">
-    <a href="#home" data-v="home">ホーム</a>
-    <a href="#pick" data-v="pick">やること選び</a>
+    <a href="#home" data-v="home">やること</a>
     <a href="#board" data-v="board">ボード</a>
-    <a href="#list" data-v="list">やること一覧</a>
     <a href="#calendar" data-v="calendar">カレンダー</a>
     <a href="#talk" data-v="talk">相談・意見</a>
     <a href="#ideas" data-v="ideas">アイデア</a>
@@ -195,7 +193,7 @@ main{padding:20px 16px 60px}
 .empty{color:var(--mut);font-size:14px;padding:14px;border:1px dashed var(--ln);border-radius:12px;text-align:center}
 @media(max-width:820px){.hero,.g2{grid-template-columns:minmax(0,1fr)}}
 </style>
-<section class="view" id="v-home" hidden>
+<section class="view" id="v-oldhome" hidden>
   <div class="hero">
     <div class="focus">
       <div><h1 id="hello">チームのやること</h1><p id="hsub"></p></div>
@@ -277,7 +275,7 @@ main{padding:20px 16px 60px}
 .chips .av{width:22px;height:22px;font-size:11px}
 .dsel{font-size:13.5px;color:var(--ink);font-weight:700}
 </style>
-<section class="view pk" id="v-pick" hidden>
+<section class="view pk" id="v-oldpick" hidden>
   <h2>いま誰が何をやってる？</h2>
   <p>作業中のタスクがメンバーごとに出ます。終わったら「完了」、やめるときは「手放す」。</p>
   <div class="now" id="nowGrid"></div>
@@ -321,34 +319,38 @@ main{padding:20px 16px 60px}
 <section class="view" id="v-board" hidden><div class="board" id="board"></div><p class="sm mut">カード下の「状態」を選ぶだけで移動します。「これやる！」で自分の担当にして作業中にできます。</p></section>
 
 <style>
-.lhd{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:14px}
-.lsum{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}.lsum>b{font-size:28px;line-height:1}.lsum>span:not(.sc){color:var(--mut);font-size:14px}
-.sc{font-size:12.5px;font-weight:700;border-radius:999px;padding:3px 9px;background:color-mix(in srgb,var(--c) 14%,var(--pn));color:var(--c)}.sc.od{--c:var(--p1)}.sc.td{--c:var(--p2)}.sc.dg{--c:var(--p3)}
-.seg{display:flex;align-items:center;gap:4px;background:var(--pn2);border:1px solid var(--ln);border-radius:999px;padding:3px}.seg>span{font-size:12px;color:var(--mut);padding:0 6px 0 8px}
-.seg button{min-height:32px;border:0;border-radius:999px;padding:2px 12px;font-size:13.5px;background:none}.seg button.on{background:var(--ink);color:var(--bg)}
-.lgp{margin-bottom:14px}
-.lgh{display:flex;align-items:center;gap:8px;width:100%;background:none;border:0;padding:6px 2px;min-height:40px;justify-content:flex-start;font-size:16px;color:var(--ink)}
-.lgh i{width:10px;height:10px;border-radius:50%;background:var(--gc);flex:none}.lgh .av{width:24px;height:24px;font-size:11px}
-.lgh .cnt{font-size:13px;color:var(--mut);font-weight:700}.lgh .car{color:var(--mut);font-size:12px;transition:transform .15s;width:12px}.lgp.shut .car{transform:rotate(-90deg)}
-.lis{background:var(--pn);border:1px solid var(--ln);border-left:4px solid var(--gc);border-radius:var(--r);overflow:hidden}
-.li{display:flex;align-items:flex-start;gap:12px;padding:11px 12px 11px 10px;border-bottom:1px solid var(--ln);cursor:pointer}
-.li:hover{background:var(--pn2)}
-.ck2{flex:none;width:24px;height:24px;min-height:0;padding:0;border-radius:50%;border:2px solid var(--pc);background:color-mix(in srgb,var(--pc) 10%,var(--pn));color:transparent;margin-top:1px}
-.ck2 svg{width:14px;height:14px}.ck2:hover{color:var(--pc)}.ck2.on{background:var(--ok);border-color:var(--ok);color:#fff}
-.lm{flex:1;min-width:0;display:flex;flex-direction:column;gap:5px}
-.lt{font-weight:600;font-size:15.5px;line-height:1.35;word-break:break-word;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.lpins{display:flex;flex-direction:column;gap:6px;margin-bottom:10px}.lpins:empty{display:none}.lpin{background:color-mix(in srgb,var(--p2) 10%,var(--pn));border:1px solid color-mix(in srgb,var(--p2) 35%,var(--ln));border-radius:12px;padding:8px 12px;cursor:pointer;display:flex;gap:8px;align-items:baseline;min-width:0}.lpin b{flex:none;font-size:14px}.lpin span{font-size:13px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.lwho{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;margin-bottom:12px;scrollbar-width:none}.lwho::-webkit-scrollbar{display:none}
+.lw{flex:0 0 auto;display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto auto;column-gap:8px;align-items:center;text-align:left;justify-content:start;background:var(--pn);border:1px solid var(--ln);border-radius:12px;padding:7px 12px 7px 8px;min-height:0;max-width:220px;min-width:150px}
+.lw .av{grid-row:1/3;width:30px;height:30px;font-size:13px}.lw .n{font-weight:700;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.lw .n i{font-style:normal;font-size:11px;color:var(--mut);margin-left:4px}
+.lw .d{font-size:12px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}.lw .d b{color:var(--p3);margin-right:5px}.lw .d em{font-style:normal}
+.lw.on{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink)}
+.lbar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;flex-wrap:wrap}
+.lq{display:flex;gap:4px;background:var(--pn2);border:1px solid var(--ln);border-radius:999px;padding:3px}
+.lq button{min-height:32px;border:0;border-radius:999px;padding:2px 12px;font-size:13.5px;background:none;gap:5px}.lq button span{font-size:11.5px;color:var(--mut);font-weight:700}
+.lq button.on{background:var(--ink);color:var(--bg)}.lq button.on span{color:inherit;opacity:.75}
+.lgs{display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--mut);margin:0}.lgs select{width:auto;min-height:34px;padding:2px 8px;font-size:16px;border-radius:10px}
+.lwrap{background:var(--pn);border:1px solid var(--ln);border-radius:var(--r);overflow:hidden}
+.lgh{display:flex;align-items:center;gap:7px;width:100%;background:var(--pn2);border:0;border-bottom:1px solid var(--ln);border-radius:0;padding:4px 12px;min-height:32px;justify-content:flex-start;font-size:13px;color:var(--ink)}
+.lgh i{width:8px;height:8px;border-radius:50%;background:var(--gc);flex:none}.lgh .cnt{color:var(--mut);font-weight:700}.lgh .car{color:var(--mut);font-size:10px;transition:transform .15s;width:10px}.lgh.shut .car{transform:rotate(-90deg)}
+.li{display:flex;align-items:center;gap:10px;padding:8px 12px 8px 12px;border-bottom:1px solid var(--ln);cursor:pointer}
+.lwrap>.li:last-child{border-bottom:0}
+.li:hover{background:var(--pn2)}.li.lme{background:color-mix(in srgb,var(--p3) 6%,var(--pn))}
+.ck2{flex:none;width:22px;height:22px;min-height:0;padding:0;border-radius:50%;border:2px solid var(--pc);background:color-mix(in srgb,var(--pc) 10%,var(--pn));color:transparent}
+.ck2 svg{width:13px;height:13px}.ck2:hover{color:var(--pc)}.ck2.on{background:var(--ok);border-color:var(--ok);color:#fff}
+.lm{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.lt{font-weight:600;font-size:15px;line-height:1.35;word-break:break-word;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .li.done .lt{text-decoration:line-through;color:var(--mut);font-weight:500}
-.lx{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;font-size:12.5px;color:var(--mut)}
-.lx svg{width:13px;height:13px;vertical-align:-2px;margin-right:3px}
+.lx{display:flex;flex-wrap:wrap;gap:2px 9px;align-items:center;font-size:12px;color:var(--mut)}
+.lx svg{width:12px;height:12px;vertical-align:-2px;margin-right:3px}
 .lx .ldu{white-space:nowrap;display:inline;flex-direction:row;gap:0}.ldu.od{color:var(--p1);font-weight:700}.ldu.td{color:var(--p2);font-weight:700}
 .lp{font-weight:700;color:var(--pc)}.ltag{color:var(--p3)}
-.ls{position:relative;display:inline-flex;align-items:center;font-weight:700;color:var(--c);background:color-mix(in srgb,var(--c) 13%,transparent);border-radius:999px;padding:2px 9px}
-.ls:not(:has(select))::after{content:''}.ls select.cs{position:absolute;inset:0;opacity:0;width:100%;height:100%;min-height:0;padding:0;font-size:16px;cursor:pointer}
-.la{flex:none;display:flex;align-items:center;gap:2px;padding-top:1px}.la .av{width:26px;height:26px;font-size:11.5px}.la .avs .av+.av{margin-left:-8px}
-.la .more{font-size:12px;color:var(--mut);margin-left:3px}.la .none{font-size:12px;color:var(--mut);border:1px dashed var(--ln);border-radius:999px;padding:2px 8px}
-.ladd{width:100%;background:none;border:0;border-radius:0;justify-content:flex-start;color:var(--mut);font-size:14px;min-height:42px;padding:6px 14px 6px 46px}.ladd:hover{color:var(--p3);background:var(--pn2)}
-.lgp.dn .lis{border-left-color:var(--ok)}
-@media(max-width:760px){.lhd{flex-direction:column;align-items:stretch}.seg{overflow-x:auto}.seg button{flex:1;padding:2px 8px}}
+.ls{position:relative;display:inline-flex;align-items:center;font-weight:700;color:var(--c);background:color-mix(in srgb,var(--c) 13%,transparent);border-radius:999px;padding:0 8px;line-height:1.6}
+.ls select.cs{position:absolute;inset:0;opacity:0;width:100%;height:100%;min-height:0;padding:0;font-size:16px;cursor:pointer}
+.la{flex:none;display:flex;align-items:center;gap:6px}.la .av{width:24px;height:24px;font-size:11px}.la .avs .av+.av{margin-left:-8px}.la .more{font-size:12px;color:var(--mut)}
+.lact{min-height:30px;padding:2px 12px;font-size:13px;font-weight:700;border-radius:999px;background:var(--p1);color:#fff;border-color:var(--p1)}.lact.sub{background:var(--pn);color:var(--ink);border-color:var(--ln)}
+@media(min-width:761px){.lt{-webkit-line-clamp:1}.li{padding:7px 14px}}
+@media(max-width:760px){.lbar{flex-direction:column;align-items:stretch}.lq button{flex:1;padding:2px 6px}.lgs{justify-content:flex-end}}
 .grp{margin-bottom:18px}
 .grp>h3{display:flex;align-items:center;gap:8px;font-size:17px;margin:0 0 8px}
 .rows{background:var(--pn);border:1px solid var(--ln);border-radius:var(--r);overflow:hidden}
@@ -366,7 +368,11 @@ main{padding:20px 16px 60px}
 .stl{font-size:13px;font-weight:700}
 @media(max-width:760px){.row{grid-template-columns:40px minmax(0,1fr) auto;row-gap:2px}.row .c6{display:none}.row .c3{grid-row:1;grid-column:3}.row .who,.row .c5{grid-column:2}.row .c5{font-size:13px}.row .who{grid-row:3}}
 </style>
-<section class="view" id="v-list" hidden><div class="lhd"><div class="lsum" id="lsum"></div><div class="seg" id="lgrp"><span>まとめ方</span><button type="button" data-lg="pri">重要度</button><button type="button" data-lg="due">期限</button><button type="button" data-lg="who">担当</button><button type="button" data-lg="st">状態</button></div></div><div id="list"></div></section>
+<section class="view" id="v-home" hidden>
+<div class="lpins" id="lpins"></div>
+<div class="lwho" id="lwho"></div>
+<div class="lbar"><div class="lq" id="lq"></div><label class="lgs">まとめ方<select id="lgsel" aria-label="まとめ方"><option value="none">まとめない</option><option value="pri">重要度</option><option value="due">期限</option><option value="who">担当</option><option value="st">状態</option></select></label></div>
+<div id="list"></div></section>
 
 <style>
 .calh{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px}
@@ -669,7 +675,7 @@ const PRI={1:['緊急','var(--p1)'],2:['高','var(--p2)'],3:['中','var(--p3)'],
 const ST=[['todo','未着手','var(--p4)'],['doing','作業中','var(--p3)'],['review','確認待ち','var(--p2)'],['done','完了','var(--ok)']];
 const STN=Object.fromEntries(ST.map(s=>[s[0],s[1]]));
 const COLORS=['#e0115f','#2f6fe0','#0f9b74','#e8710a','#7c4ddb','#0891b2','#b8860b','#475569'];
-const VIEWS=['home','pick','board','list','calendar','talk','ideas','files','notes','activity'];
+const VIEWS=['home','board','calendar','talk','ideas','files','notes','activity'];
 const TK={q:['質問','var(--p3)'],decide:['決めたいこと','var(--p1)'],idea:['意見募集','var(--p2)']};
 const RK={opinion:['意見','var(--p3)'],agree:['賛成','var(--ok)'],disagree:['反対','var(--p1)'],question:['質問・確認','var(--p2)']};
 const pad=n=>String(n).padStart(2,'0');
@@ -760,26 +766,35 @@ function actHTML(a){return a.map(x=>`<div class="act"${x.taskId&&S.tasks[x.taskI
 
 function vBoard(){const fc=fcount(),ts=filt(Object.values(S.tasks));
  $('#board').innerHTML=ST.map(([s,l,c])=>{let col=ts.filter(t=>t.status===s);let extra=0;if(s==='done'){col.sort((a,b)=>(b.doneAt||0)-(a.doneAt||0));extra=Math.max(0,col.length-15);col=col.slice(0,15)}else col.sort(sorters.pri);
- return `<div class="col" data-col="${s}"><div class="ch"><span class="dot" style="background:${c}"></span><h3>${l}</h3><span class="n">${ts.filter(t=>t.status===s).length}</span><button type="button" data-addcol="${s}" aria-label="${l}に追加">＋</button></div>${col.map(t=>card(t,fc)).join('')||'<div class="more">なし</div>'}${extra?`<div class="more">ほか${extra}件（やること一覧で確認）</div>`:''}</div>`}).join('')}
+ return `<div class="col" data-col="${s}"><div class="ch"><span class="dot" style="background:${c}"></span><h3>${l}</h3><span class="n">${ts.filter(t=>t.status===s).length}</span><button type="button" data-addcol="${s}" aria-label="${l}に追加">＋</button></div>${col.map(t=>card(t,fc)).join('')||'<div class="more">なし</div>'}${extra?`<div class="more">ほか${extra}件（「やること」で確認）</div>`:''}</div>`}).join('')}
 
-function vList(){if(!S.lg)S.lg=store.get('tb-lg')||'pri';const fc=fcount(),all=filt(Object.values(S.tasks)),open=all.filter(t=>t.status!=='done'),done=all.filter(t=>t.status==='done').sort((a,b)=>(b.doneAt||b.updatedAt||0)-(a.doneAt||a.updatedAt||0));const lg=S.lg||'pri';
- $$('#lgrp [data-lg]').forEach(b=>b.classList.toggle('on',b.dataset.lg===lg));
- const od=open.filter(t=>t.due&&diff(t.due)<0).length,td=open.filter(t=>t.due&&diff(t.due)===0).length,dg=open.filter(t=>t.status==='doing').length;
- $('#lsum').innerHTML=`<b>${open.length}</b><span>件のやること</span>${od?`<span class="sc od">期限切れ ${od}</span>`:''}${td?`<span class="sc td">今日まで ${td}</span>`:''}${dg?`<span class="sc dg">作業中 ${dg}</span>`:''}`;
+function vList(){if(!S.lg)S.lg=store.get('tb-lg2')||'none';const lg=S.lg,lq=S.lq||'all',fc=fcount();
+ const base=filt(Object.values(S.tasks)),openAll=base.filter(t=>t.status!=='done');
+ const urgent=t=>(t.priority||3)===1||t.due&&diff(t.due)<=1;
+ const Q={all:['すべて',()=>true],mine:['自分の',t=>AS(t).includes(S.me)],free:['空いてる',t=>!AS(t).length],hot:['急ぎ',urgent]};
+ const open=openAll.filter(Q[lq]?Q[lq][1]:()=>true),done=lq==='all'?base.filter(t=>t.status==='done').sort((a,b)=>(b.doneAt||b.updatedAt||0)-(a.doneAt||a.updatedAt||0)):[];
+ $('#lgsel').value=lg;
+ {const pins=Object.values(S.notes).filter(n=>n.pinned).sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0)).slice(0,3);$('#lpins').innerHTML=pins.map(n=>`<div class="lpin" data-note="${esc(n.id)}"><b>📌 ${esc(n.title||'無題')}</b><span>${esc((n.body||'').replace(/\s+/g,' ').slice(0,120))}</span></div>`).join('')}
+ $('#lq').innerHTML=Object.entries(Q).map(([k,[l,f]])=>`<button type="button" data-lq="${k}" class="${lq===k?'on':''}">${l}<span>${openAll.filter(f).length}</span></button>`).join('');
+ const all=Object.values(S.tasks).filter(t=>t.status!=='done');
+ $('#lwho').innerHTML=Object.entries(S.members).map(([id,m])=>{const w=all.filter(t=>t.status==='doing'&&AS(t).includes(id));return `<button type="button" class="lw${S.f.who===id?' on':''}" data-lwho="${esc(id)}" title="${esc(w.map(t=>t.title).join(' / ')||'手が空いています')}">${av(id)}<span class="n">${esc(m.name)}${id===S.me?'<i>自分</i>':''}</span><span class="d">${w.length?`<b>作業中 ${w.length}</b><em>${esc(w[0].title)}${w.length>1?` ほか${w.length-1}`:''}</em>`:'<em>手が空いています</em>'}</span></button>`}).join('');
  const stOf=k=>ST.find(a=>a[0]===k)||ST[0];
- const li=t=>{const ck=t.check||[],dn=ck.filter(c=>c.done).length,n=t.due&&t.status!=='done'?diff(t.due):null,pr=PRI[t.priority]||PRI[3],st=stOf(t.status),a=AS(t);
+ const li=t=>{const ck=t.check||[],dn=ck.filter(c=>c.done).length,n=t.due&&t.status!=='done'?diff(t.due):null,pr=PRI[t.priority]||PRI[3],st=stOf(t.status),a=AS(t),mine=a.includes(S.me);
   const dueTxt=t.due?(n===null?md(t.due):n<0?`${md(t.due)}・${-n}日超過`:n===0?'今日':n===1?'明日':n<7?`${md(t.due)}（${WD[pd(t.due).getDay()]}）`:md(t.due)):'';
-  return `<div class="li${t.status==='done'?' done':''}" data-open="${esc(t.id)}" style="--pc:${pr[1]}"><button type="button" class="ck2${t.status==='done'?' on':''}" data-toggle="${esc(t.id)}" aria-label="${t.status==='done'?'未完了に戻す':'完了にする'}">${IC.ck}</button><div class="lm"><div class="lt">${esc(t.title)}</div><div class="lx">${lg!=='pri'&&t.status!=='done'?`<span class="lp">${pr[0]}</span>`:''}${dueTxt?`<span class="ldu${n!==null&&n<0?' od':n===0?' td':''}">${IC.cal||''}${esc(dueTxt)}</span>`:''}<span class="ls" style="--c:${st[2]}">${st[1]}${t.status==='done'?'':stSel(t)}</span>${ck.length?`<span>☑ ${dn}/${ck.length}</span>`:''}${fc[t.id]?`<span>📎 ${fc[t.id]}</span>`:''}${(t.tags||[]).map(x=>`<span class="ltag">#${esc(x)}</span>`).join('')}</div></div><div class="la" title="${esc(a.length?names(a):'未割り当て')}">${a.length?avs(a.slice(0,3))+(a.length>3?`<span class="more">+${a.length-3}</span>`:''):'<span class="none">未割り当て</span>'}</div></div>`};
+  const act=t.status==='done'?'':!a.length?`<button type="button" class="lact" data-take="${esc(t.id)}">やる</button>`:!mine&&S.me?`<button type="button" class="lact sub" data-take="${esc(t.id)}">参加</button>`:mine&&t.status!=='doing'?`<button type="button" class="lact" data-take="${esc(t.id)}">始める</button>`:'';
+  return `<div class="li${t.status==='done'?' done':''}${mine&&t.status==='doing'?' lme':''}" data-open="${esc(t.id)}" style="--pc:${pr[1]}"><button type="button" class="ck2${t.status==='done'?' on':''}" data-toggle="${esc(t.id)}" aria-label="${t.status==='done'?'未完了に戻す':'完了にする'}">${IC.ck}</button><div class="lm"><div class="lt">${esc(t.title)}</div><div class="lx"><span class="lp">${pr[0]}</span>${dueTxt?`<span class="ldu${n!==null&&n<0?' od':n===0?' td':''}">${IC.cal}${esc(dueTxt)}</span>`:''}<span class="ls" style="--c:${st[2]}">${st[1]}${t.status==='done'?'':stSel(t)}</span>${ck.length?`<span>☑ ${dn}/${ck.length}</span>`:''}${fc[t.id]?`<span>📎 ${fc[t.id]}</span>`:''}${(t.tags||[]).map(x=>`<span class="ltag">#${esc(x)}</span>`).join('')}</div></div><div class="la" title="${esc(a.length?names(a):'未割り当て')}">${a.length?avs(a.slice(0,3))+(a.length>3?`<span class="more">+${a.length-3}</span>`:''):''}${act}</div></div>`};
  const byDue=(x,y)=>(x.due||'9999').localeCompare(y.due||'9999')||(x.priority||3)-(y.priority||3),byPri=(x,y)=>prScore(x)-prScore(y);
  let G=[];
- if(lg==='pri')G=[1,2,3,4].map(p=>({k:'p'+p,l:PRI[p][0],c:PRI[p][1],ts:open.filter(t=>(t.priority||3)===p).sort(byDue),add:{priority:p}}));
- else if(lg==='due'){const b=t=>!t.due?5:diff(t.due)<0?0:diff(t.due)===0?1:diff(t.due)===1?2:diff(t.due)<7?3:4;const tom=addD(today(),1);G=[['期限切れ','var(--p1)'],['今日','var(--p2)'],['明日','var(--p3)'],['今週・7日以内','var(--p3)'],['それ以降','var(--p4)'],['いつでも','var(--ok)']].map(([l,c],i)=>({k:'d'+i,l,c,ts:open.filter(t=>b(t)===i).sort(byPri),add:i===1?{due:today(),dueKey:'0'}:i===2?{due:tom,dueKey:'1'}:{}}))}
- else if(lg==='who')G=[...Object.entries(S.members).map(([id,m])=>({k:'w'+id,l:m.name+(id===S.me?'（自分）':''),c:m.color||'#8892aa',av:id,ts:open.filter(t=>AS(t).includes(id)).sort(byPri),add:{assignees:[id]}})),{k:'wn',l:'まだ誰もやっていない',c:'var(--p4)',ts:open.filter(t=>!AS(t).length).sort(byPri),add:{}}];
- else G=[['doing','作業中'],['review','確認待ち'],['todo','未着手']].map(([k,l])=>({k:'s'+k,l,c:stOf(k)[2],ts:open.filter(t=>t.status===k).sort(byPri),add:{status:k}}));
+ if(lg==='none'){const meDo=open.filter(t=>t.status==='doing'&&AS(t).includes(S.me)).sort(byPri),rest=open.filter(t=>!meDo.includes(t)).sort(byPri);G=[{k:'me',l:'自分が作業中',c:'var(--p3)',ts:meDo},{k:'all',l:meDo.length?'ほかのやること':'',c:'var(--ln)',ts:rest}]}
+ else if(lg==='pri')G=[1,2,3,4].map(p=>({k:'p'+p,l:PRI[p][0],c:PRI[p][1],ts:open.filter(t=>(t.priority||3)===p).sort(byDue)}));
+ else if(lg==='due'){const b=t=>!t.due?5:diff(t.due)<0?0:diff(t.due)===0?1:diff(t.due)===1?2:diff(t.due)<7?3:4;G=[['期限切れ','var(--p1)'],['今日','var(--p2)'],['明日','var(--p3)'],['7日以内','var(--p3)'],['それ以降','var(--p4)'],['いつでも','var(--ok)']].map(([l,c],i)=>({k:'d'+i,l,c,ts:open.filter(t=>b(t)===i).sort(byPri)}))}
+ else if(lg==='who')G=[...Object.entries(S.members).map(([id,m])=>({k:'w'+id,l:m.name+(id===S.me?'（自分）':''),c:m.color||'#8892aa',ts:open.filter(t=>AS(t).includes(id)).sort(byPri)})),{k:'wn',l:'まだ誰もやっていない',c:'var(--p4)',ts:open.filter(t=>!AS(t).length).sort(byPri)}];
+ else G=[['doing','作業中'],['review','確認待ち'],['todo','未着手']].map(([k,l])=>({k:'s'+k,l,c:stOf(k)[2],ts:open.filter(t=>t.status===k).sort(byPri)}));
  S.lc=S.lc||{};
- const grp=g=>{const shut=S.lc[g.k];return `<section class="lgp${shut?' shut':''}" style="--gc:${g.c}"><button type="button" class="lgh" data-lcol="${esc(g.k)}"><span class="car">▾</span>${g.av?av(g.av):'<i></i>'}<b>${esc(g.l)}</b><span class="cnt">${g.ts.length}</span></button>${shut?'':`<div class="lis">${g.ts.map(li).join('')}<button type="button" class="ladd" data-gadd="${esc(JSON.stringify(g.add))}">＋ ここに追加</button></div>`}</section>`};
- const shown=G.filter(g=>g.ts.length||lg==='pri'&&g.k==='p3');
- $('#list').innerHTML=(open.length?shown.map(grp).join(''):'<div class="empty">やることはありません 🎉</div>')+(done.length?`<section class="lgp dn${S.f.done?'':' shut'}" style="--gc:var(--ok)"><button type="button" class="lgh" data-ldone><span class="car">▾</span><i></i><b>完了</b><span class="cnt">${done.length}</span></button>${S.f.done?`<div class="lis">${done.slice(0,100).map(li).join('')}</div>`:''}</section>`:'')}
+ const grp=g=>{const shut=S.lc[g.k];return (g.l?`<button type="button" class="lgh${shut?' shut':''}" data-lcol="${esc(g.k)}" style="--gc:${g.c}"><span class="car">▾</span><i></i><b>${esc(g.l)}</b><span class="cnt">${g.ts.length}</span></button>`:'')+(shut?'':g.ts.map(li).join(''))};
+ const body=G.filter(g=>g.ts.length).map(grp).join('');
+ const doneH=done.length?`<button type="button" class="lgh${S.f.done?'':' shut'}" data-ldone style="--gc:var(--ok)"><span class="car">▾</span><i></i><b>完了</b><span class="cnt">${done.length}</span></button>${S.f.done?done.slice(0,100).map(li).join(''):''}`:'';
+ $('#list').innerHTML=body||doneH?`<div class="lwrap">${body||`<div class="empty" style="border:0">${lq==='all'?'やることはありません 🎉':'該当するやることはありません'}</div>`}${doneH}</div>`:`<div class="empty">${lq==='all'?'やることはありません。上の入力欄から追加しましょう。':'該当するやることはありません'}</div>`}
 
 function vCal(){$$('[data-cal]').forEach(b=>b.classList.toggle('on',b.dataset.cal===S.cal));const ts=filt(Object.values(S.tasks));
  if(S.cal==='month'){const[y,m]=S.month.split('-').map(Number);$('#calT').textContent=`${y}年${m}月`;const first=new Date(y,m-1,1);const st=new Date(first);st.setDate(1-first.getDay());const by={};ts.forEach(t=>{if(t.due)(by[t.due]=by[t.due]||[]).push(t)});let h='日月火水木金土'.split('').map(d=>`<div class="wd">${d}</div>`).join('');
@@ -947,13 +962,13 @@ function banners(){const b=[];if(S.ro)b.push('この招待リンクでは保存�
 let rq=0;const render=()=>{if(!rq)rq=requestAnimationFrame(draw)};
 function syncSel(el,opts){if(el.dataset.o===opts||document.activeElement===el)return;const v=el.value;el.innerHTML=opts;el.dataset.o=opts;el.value=v}
 function draw(){rq=0;const m=mem(S.me);$('#meAv').outerHTML=S.me&&m?av(S.me).replace('class="av"','class="av" id="meAv"'):'<span class="av" id="meAv">?</span>';$('#meName').textContent=m?m.name:'あなたは？';
- $$('#nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===S.view));if(S.lastNav!==S.view){S.lastNav=S.view;$('#nav a.on')?.scrollIntoView({block:'nearest',inline:'center'})}const od=Object.values(S.tasks).filter(t=>t.status!=='done'&&t.due&&diff(t.due)<0).length;const ha=$('#nav [data-v=home]');ha.innerHTML='ホーム'+(od?`<i>${od}</i>`:'');const ot=Object.values(S.topics).filter(x=>x.status!=='resolved').length;$('#nav [data-v=talk]').innerHTML='相談・意見'+(ot?`<i>${ot}</i>`:'');
- VIEWS.forEach(v=>$('#v-'+v).hidden=v!==S.view);$('#tb').hidden=!['board','list','calendar'].includes(S.view);$('#fsort').hidden=$('#fdoneL').hidden=true;$('#tb').classList.toggle('open',!!S.fOpen);{const n=['who','pri','tag'].filter(k=>S.f[k]).length;$('#fmoreN').textContent=n?n:''}
+ $$('#nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===S.view));if(S.lastNav!==S.view){S.lastNav=S.view;$('#nav a.on')?.scrollIntoView({block:'nearest',inline:'center'})}const od=Object.values(S.tasks).filter(t=>t.status!=='done'&&t.due&&diff(t.due)<0).length;const ha=$('#nav [data-v=home]');ha.innerHTML='やること'+(od?`<i>${od}</i>`:'');const ot=Object.values(S.topics).filter(x=>x.status!=='resolved').length;$('#nav [data-v=talk]').innerHTML='相談・意見'+(ot?`<i>${ot}</i>`:'');
+ VIEWS.forEach(v=>$('#v-'+v).hidden=v!==S.view);$('#tb').hidden=!['board','home','calendar'].includes(S.view);$('#fsort').hidden=$('#fdoneL').hidden=true;$('#tb').classList.toggle('open',!!S.fOpen);{const n=['who','pri','tag'].filter(k=>S.f[k]).length;$('#fmoreN').textContent=n?n:''}
  syncSel($('#fwho'),'<option value="">全員</option><option value="_none">未割り当て</option>'+Object.entries(S.members).map(([id,x])=>`<option value="${esc(id)}">${esc(x.name)}</option>`).join(''));
  const tags=[...new Set(Object.values(S.tasks).flatMap(t=>t.tags||[]))].sort();syncSel($('#ftag'),'<option value="">すべてのタグ</option>'+tags.map(x=>`<option value="${esc(x)}">#${esc(x)}</option>`).join(''));
  $('#fmine').classList.toggle('on',!!S.me&&S.f.who===S.me);$('#qaf').hidden=S.ro;$('#hint').hidden=S.ro;
- drawBell();({home:vHome,pick:vPick,board:vBoard,list:vList,calendar:vCal,talk:vTalk,ideas:vIdeas,files:vFiles,notes:vNotes,activity:vAct})[S.view]();if(S.open)drawDrawer();banners()}
-function go(){const h=location.hash.slice(1);S.view=VIEWS.includes(h)?h:'home';render()}
+ drawBell();({home:vList,board:vBoard,calendar:vCal,talk:vTalk,ideas:vIdeas,files:vFiles,notes:vNotes,activity:vAct})[S.view]();if(S.open)drawDrawer();banners()}
+function go(){let h=location.hash.slice(1);if(h==='pick'||h==='list'){h='home';history.replaceState(null,'','#home')}S.view=VIEWS.includes(h)?h:'home';render()}
 
 /* ---------- events ---------- */
 addEventListener('hashchange',go);
@@ -968,6 +983,7 @@ $('#addF').addEventListener('submit',e=>{e.preventDefault();const title=$('#aT')
  if(st==='doing'&&!o.assignees.length){o.assignees=[S.me];o.assignee=S.me}if(o.status==='doing'){o.startedBy=S.me;o.startedAt=Date.now()}
  if(S.view==='list'&&o.status==='todo'&&AD.st&&AD.st!=='todo')o.status=AD.st;const nidT=createTask(o);const fl=(AD.files||[]).slice();AD.files=[];if(fl.length)setTimeout(()=>upload(fl,nidT),300);if(AD.fromIdea&&S.ideas[AD.fromIdea])updIdea(AD.fromIdea,{status:'adopted',taskId:nidT});AD.fromIdea=null;closeAdd();$('#quick').value='';hint();toast(`「${title}」を追加しました`)});
 $('#aFb').onclick=()=>$('#aF').click();$('#aF').addEventListener('change',e=>{AD.files=[...(AD.files||[]),...e.target.files];e.target.value='';drawAF()});$('#aFl').addEventListener('click',e=>{const b=e.target.closest('[data-afrm]');if(b){AD.files.splice(+b.dataset.afrm,1);drawAF()}});
+$('#lgsel').addEventListener('change',e=>{S.lg=e.target.value;store.set('tb-lg2',S.lg);render()});
 $('#meBtn').onclick=pickMe;$('#addMem').style.display='none';
 $('#fq').addEventListener('input',e=>{S.f.q=e.target.value;render()});
 $('#fwho').addEventListener('change',e=>{S.f.who=e.target.value;render()});
@@ -978,7 +994,8 @@ $('#fdone').addEventListener('change',e=>{S.f.done=e.target.checked;render()});
 $('#fmine').onclick=()=>{if(!S.me){pickMe();return}S.f.who=S.f.who===S.me?'':S.me;$('#fwho').value=S.f.who;render()};
 document.addEventListener('change',e=>{const s=e.target.closest&&e.target.closest('select.addto');if(s&&s.value){const v=s.value;s.value='';addTo(s.dataset.addto,v)}});
 document.addEventListener('click',e=>{const t=e.target;
- const lgb=t.closest('[data-lg]');if(lgb){S.lg=lgb.dataset.lg;store.set('tb-lg',S.lg);render();return}
+ const lqb=t.closest('[data-lq]');if(lqb){S.lq=lqb.dataset.lq;if(S.lq==='mine'&&!S.me){pickMe();return}render();return}
+ const lwb=t.closest('[data-lwho]');if(lwb){const id=lwb.dataset.lwho;S.f.who=S.f.who===id?'':id;$('#fwho').value=S.f.who;render();return}
  const lcb=t.closest('[data-lcol]');if(lcb){S.lc[lcb.dataset.lcol]=!S.lc[lcb.dataset.lcol];render();return}
  if(t.closest('[data-ldone]')){S.f.done=!S.f.done;render();return}
  const gab=t.closest('[data-gadd]');if(gab){let o={};try{o=JSON.parse(gab.dataset.gadd)}catch(x){}openAdd(o);return}
