@@ -310,6 +310,7 @@ main{padding:20px 16px 60px}
     </div>
     <div class="fld"><span>だれがやる？（何人でも選べます）</span><div class="chips" id="aWho"></div></div>
     <label>メモ（任意）<textarea id="aD" rows="2" placeholder="詳しいこと、参考リンクなど"></textarea></label>
+    <div class="fld"><span>ファイルを添付（PDF・画像など／任意）</span><div class="afl"><button type="button" id="aFb">＋ファイルを選ぶ</button><input type="file" id="aF" multiple hidden></div><div id="aFl" class="sm mut"></div></div>
     <div class="bt"><button type="button" id="aX">キャンセル</button><button class="pri" type="submit">追加する</button></div>
   </form>
 </div>
@@ -397,6 +398,7 @@ main{padding:20px 16px 60px}
 .fc .bd{padding:10px 12px;display:flex;flex-direction:column;gap:4px;flex:1}
 .fc .nm{font-weight:700;word-break:break-all;color:var(--ink);text-decoration:none}
 .fc .tk{font-size:13px;color:var(--p3);cursor:pointer;background:none;border:0;padding:0;min-height:0;justify-content:flex-start;text-align:left}
+.afi{display:flex;align-items:center;gap:8px;padding:4px 0;color:var(--ink);word-break:break-all}.afi button{min-height:28px;padding:0 10px;margin-left:auto}#aFb{min-height:38px}
 .fnote{white-space:pre-wrap;word-break:break-word;font-size:13.5px;line-height:1.5;background:var(--pn2);border-radius:10px;padding:8px 10px;color:var(--ink);cursor:pointer}.fnadd{font-size:13px;color:var(--p3);background:none;border:1px dashed var(--ln);border-radius:10px;min-height:34px;padding:4px 8px}.fr{flex-wrap:wrap}
 .fc .ft{display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--mut);margin-top:auto;padding-top:6px}
 .fc .ft button{margin-left:auto;min-height:32px;padding:2px 8px;font-size:12.5px}
@@ -815,7 +817,8 @@ function drawAdd(){$$('#aDue [data-due]').forEach(b=>b.classList.toggle('on',b.d
  $$('#aPri [data-pri]').forEach(b=>b.classList.toggle('on',+b.dataset.pri===AD.pri));
  $('#aWho').innerHTML=`<button type="button" data-who="" class="${AD.who.length?'':'on'}">まだ決めない（誰でも）</button>`+(Object.keys(S.members).length>1?`<button type="button" data-who="*" class="${Object.keys(S.members).every(i=>AD.who.includes(i))?'on':''}">全員</button>`:'')+Object.entries(S.members).map(([id,m])=>`<button type="button" data-who="${esc(id)}" class="${AD.who.includes(id)?'on':''}" style="--c:${esc(m.color||'#8892aa')}">${av(id)}${esc(m.name)}${id===S.me?'（自分）':''}</button>`).join('')}
 function openAdd(o={}){if(!S.me){pickMe();return}AD.due=o.due?(o.dueKey||'pick'):'any';AD.pri=o.priority||3;AD.who=(o.assignees||[]).slice();AD.st=o.status||'todo';AD.tags=o.tags||[];
- $('#aT').value=o.title||'';$('#aD').value='';$('#aDate').value=o.due||'';$('#addDlg').hidden=false;drawAdd();setTimeout(()=>(o.title?$('#addF .pri'):$('#aT')).focus(),40)}
+ $('#aT').value=o.title||'';$('#aD').value='';AD.files=[];drawAF();$('#aDate').value=o.due||'';$('#addDlg').hidden=false;drawAdd();setTimeout(()=>(o.title?$('#addF .pri'):$('#aT')).focus(),40)}
+function drawAF(){const l=$('#aFl');if(!l)return;l.innerHTML=(AD.files||[]).map((f,i)=>`<div class="afi"><span>${esc(f.name)}</span><button type="button" data-afrm="${i}" aria-label="外す">×</button></div>`).join('')}
 function closeAdd(){$('#addDlg').hidden=true;AD.fromIdea=null}
 
 /* ---------- アイデア ---------- */
@@ -919,7 +922,8 @@ addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#addDlg').hidden)closeAd
 $('#addF').addEventListener('submit',e=>{e.preventDefault();const title=$('#aT').value.trim();if(!title)return;if(AD.due==='pick'&&!$('#aDate').value){toast('日付を選ぶか「いつでも」を押してください');return}
  const st=AD.who&&AD.st==='todo'?'todo':AD.st,o={title,priority:AD.pri,assignees:AD.who.slice(),assignee:AD.who[0]||'',due:dueOf(AD.due),tags:AD.tags||[],desc:$('#aD').value.trim(),status:st};
  if(st==='doing'&&!o.assignees.length){o.assignees=[S.me];o.assignee=S.me}if(o.status==='doing'){o.startedBy=S.me;o.startedAt=Date.now()}
- const nidT=createTask(o);if(AD.fromIdea&&S.ideas[AD.fromIdea])updIdea(AD.fromIdea,{status:'adopted',taskId:nidT});AD.fromIdea=null;closeAdd();$('#quick').value='';hint();toast(`「${title}」を追加しました`)});
+ const nidT=createTask(o);const fl=(AD.files||[]).slice();AD.files=[];if(fl.length)setTimeout(()=>upload(fl,nidT),300);if(AD.fromIdea&&S.ideas[AD.fromIdea])updIdea(AD.fromIdea,{status:'adopted',taskId:nidT});AD.fromIdea=null;closeAdd();$('#quick').value='';hint();toast(`「${title}」を追加しました`)});
+$('#aFb').onclick=()=>$('#aF').click();$('#aF').addEventListener('change',e=>{AD.files=[...(AD.files||[]),...e.target.files];e.target.value='';drawAF()});$('#aFl').addEventListener('click',e=>{const b=e.target.closest('[data-afrm]');if(b){AD.files.splice(+b.dataset.afrm,1);drawAF()}});
 $('#meBtn').onclick=pickMe;$('#addMem').style.display='none';
 $('#fq').addEventListener('input',e=>{S.f.q=e.target.value;render()});
 $('#fwho').addEventListener('change',e=>{S.f.who=e.target.value;render()});
