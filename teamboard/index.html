@@ -760,7 +760,7 @@ function actHTML(a){return a.map(x=>`<div class="act"${x.taskId&&S.tasks[x.taskI
 
 function vBoard(){const fc=fcount(),ts=filt(Object.values(S.tasks));
  $('#board').innerHTML=ST.map(([s,l,c])=>{let col=ts.filter(t=>t.status===s);let extra=0;if(s==='done'){col.sort((a,b)=>(b.doneAt||0)-(a.doneAt||0));extra=Math.max(0,col.length-15);col=col.slice(0,15)}else col.sort(sorters.pri);
- return `<div class="col" data-col="${s}"><div class="ch"><span class="dot" style="background:${c}"></span><h3>${l}</h3><span class="n">${ts.filter(t=>t.status===s).length}</span><button type="button" data-addcol="${s}" aria-label="${l}に追加">＋</button></div>${col.map(t=>card(t,fc)).join('')||'<div class="more">なし</div>'}${extra?`<div class="more">ほか${extra}件（重要度リストで確認）</div>`:''}</div>`}).join('')}
+ return `<div class="col" data-col="${s}"><div class="ch"><span class="dot" style="background:${c}"></span><h3>${l}</h3><span class="n">${ts.filter(t=>t.status===s).length}</span><button type="button" data-addcol="${s}" aria-label="${l}に追加">＋</button></div>${col.map(t=>card(t,fc)).join('')||'<div class="more">なし</div>'}${extra?`<div class="more">ほか${extra}件（やること一覧で確認）</div>`:''}</div>`}).join('')}
 
 function vList(){if(!S.lg)S.lg=store.get('tb-lg')||'pri';const fc=fcount(),all=filt(Object.values(S.tasks)),open=all.filter(t=>t.status!=='done'),done=all.filter(t=>t.status==='done').sort((a,b)=>(b.doneAt||b.updatedAt||0)-(a.doneAt||a.updatedAt||0));const lg=S.lg||'pri';
  $$('#lgrp [data-lg]').forEach(b=>b.classList.toggle('on',b.dataset.lg===lg));
