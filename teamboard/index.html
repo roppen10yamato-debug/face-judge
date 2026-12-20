@@ -412,6 +412,7 @@ main{padding:20px 16px 60px}
 .tge b{font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tge span{color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .nowl{position:absolute;left:0;right:0;height:2px;background:var(--p1);z-index:2}.nowl::before{content:'';position:absolute;left:-5px;top:-4px;width:10px;height:10px;border-radius:50%;background:var(--p1)}
 .tg.one .tge{font-size:13px}.tg.one .tge b{font-size:14px}
+.evf>*{flex-shrink:0}.evwd[hidden]{display:none}.evwds{display:flex;gap:6px}.evwds button{flex:1;min-height:38px;padding:0;border-radius:10px;font-weight:700}.evwds button.sun{color:var(--p1)}.evwds button.sat{color:var(--p3)}.evwds button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}.evrl{margin:-4px 0 0;font-weight:700;color:var(--ink)}.evrl:empty{display:none}.evsug{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}.evsug:empty{display:none}.evsug button{flex:none;min-height:30px;font-size:13px;padding:2px 10px;border-radius:999px;gap:5px}.evsug i{width:8px;height:8px;border-radius:50%;background:var(--c)}.evnote{margin:0;color:var(--ok);font-weight:700}
 .evf .evt{font-size:18px;font-weight:700}.evad{flex-direction:row!important;align-items:center;gap:8px}.evad input{width:20px;height:20px}
 .evr{display:grid;grid-template-columns:36px 1fr 110px;gap:8px;align-items:center}.evr span{font-size:13px;color:var(--mut)}.evr input[hidden]{display:none}.evr:has(input[name=st][hidden]),.evr:has(input[name=et][hidden]){grid-template-columns:36px 1fr}
 .evq{display:flex;gap:6px;flex-wrap:wrap}.evq button{min-height:30px;font-size:13px;padding:2px 10px;border-radius:999px}.evq[hidden]{display:none}
@@ -842,18 +843,26 @@ function vList(){if(!S.lg)S.lg=store.get('tb-lg2')||'none';const lg=S.lg,lq=S.lq
 
 const HOL={'2026-01-01':'元日','2026-01-12':'成人の日','2026-02-11':'建国記念の日','2026-02-23':'天皇誕生日','2026-03-20':'春分の日','2026-04-29':'昭和の日','2026-05-03':'憲法記念日','2026-05-04':'みどりの日','2026-05-05':'こどもの日','2026-05-06':'振替休日','2026-07-20':'海の日','2026-08-11':'山の日','2026-09-21':'敬老の日','2026-09-22':'国民の休日','2026-09-23':'秋分の日','2026-10-12':'スポーツの日','2026-11-03':'文化の日','2026-11-23':'勤労感謝の日','2027-01-01':'元日','2027-01-11':'成人の日','2027-02-11':'建国記念の日','2027-02-23':'天皇誕生日','2027-03-21':'春分の日','2027-03-22':'振替休日','2027-04-29':'昭和の日','2027-05-03':'憲法記念日','2027-05-04':'みどりの日','2027-05-05':'こどもの日','2027-07-19':'海の日','2027-08-11':'山の日','2027-09-20':'敬老の日','2027-09-23':'秋分の日','2027-10-11':'スポーツの日','2027-11-03':'文化の日','2027-11-23':'勤労感謝の日'};
 const EVC=[['#2f6fe0','青'],['#e0115f','赤'],['#e8710a','オレンジ'],['#0f9b74','緑'],['#7c4ddb','紫'],['#0891b2','水色'],['#c99a06','黄'],['#64748b','グレー']];
-const REP={none:'繰り返さない',daily:'毎日',weekly:'毎週',biweekly:'2週ごと',weekday:'平日（月〜金）',monthly:'毎月',yearly:'毎年'};
+const REP={none:'繰り返さない',daily:'毎日',weekday:'平日（月〜金）',weekly:'毎週',biweekly:'2週ごと',monthly:'毎月（同じ日）',monthlyNth:'毎月（第○曜日）',yearly:'毎年'};
+const nthOf=k=>{const d=pd(k),n=Math.ceil(d.getDate()/7),last=pd(addD(k,7)).getMonth()!==d.getMonth();return{n,last,w:d.getDay()}};
+const repLabel=e=>{const r=e.rep;if(r==='weekly'||r==='biweekly'){const w=(e.wd&&e.wd.length?e.wd:[pd(e.sd).getDay()]).slice().sort();return (r==='weekly'?'毎週':'2週ごと')+w.map(i=>WD[i]).join('・')+'曜'}if(r==='monthly')return`毎月${pd(e.sd).getDate()}日`;if(r==='monthlyNth'){const x=nthOf(e.sd);return`毎月${x.last&&x.n>=4?'最終':'第'+x.n}${WD[x.w]}曜`}if(r==='yearly'){const d=pd(e.sd);return`毎年${d.getMonth()+1}月${d.getDate()}日`}return REP[r]||''};
 const evLen=e=>Math.max(0,Math.round((pd(e.ed||e.sd)-pd(e.sd))/864e5));
 const tmin=t=>{const[h,m]=String(t||'0:0').split(':').map(Number);return(h||0)*60+(m||0)};
 const evC=e=>e.color||EVC[0][0];
 function evNext(e,d,n){const r=e.rep;if(r==='daily')return addD(d,1);if(r==='weekly')return addD(d,7);if(r==='biweekly')return addD(d,14);if(r==='weekday'){let x=addD(d,1);while([0,6].includes(pd(x).getDay()))x=addD(x,1);return x}
  const b=pd(e.sd);if(r==='monthly'){for(let k=n+1;k<n+40;k++){const x=new Date(b.getFullYear(),b.getMonth()+k,b.getDate());if(x.getDate()===b.getDate())return ds(x)}return'9999-12-31'}
  if(r==='yearly'){for(let k=n+1;k<n+10;k++){const x=new Date(b.getFullYear()+k,b.getMonth(),b.getDate());if(x.getDate()===b.getDate())return ds(x)}return'9999-12-31'}return'9999-12-31'}
+function occDates(e,a,b){const len=evLen(e),r=e.rep,from=addD(a,-len),out=[],sd=e.sd,lim=e.until&&e.until<b?e.until:b;if(sd>lim)return out;
+ if(r==='daily'||r==='weekday'){let d=sd>from?sd:from;for(let n=0;d<=lim&&n<800;n++,d=addD(d,1)){if(r==='weekday'&&[0,6].includes(pd(d).getDay()))continue;out.push(d)}return out}
+ if(r==='weekly'||r==='biweekly'){const wd=e.wd&&e.wd.length?e.wd:[pd(sd).getDay()],step=r==='weekly'?7:14,w0=addD(sd,-pd(sd).getDay());let k=0;if(from>w0){k=Math.floor(Math.round((pd(from)-pd(w0))/864e5)/step)}
+  for(let n=0;n<200;n++,k++){const ws=addD(w0,k*step);if(ws>lim)break;for(const x of wd.slice().sort()){const d=addD(ws,x);if(d>=sd&&d>=from&&d<=lim)out.push(d)}}return out}
+ if(r==='monthly'||r==='monthlyNth'||r==='yearly'){const b0=pd(sd),nt=nthOf(sd),stepM=r==='yearly'?12:1;const fd=pd(from);let k=Math.max(0,Math.floor(((fd.getFullYear()-b0.getFullYear())*12+fd.getMonth()-b0.getMonth())/stepM)-1);
+  for(let n=0;n<400;n++,k++){const y=b0.getFullYear(),m=b0.getMonth()+k*stepM;let d;if(r==='monthlyNth'){const f=new Date(y,m,1),off=(nt.w-f.getDay()+7)%7;let day=1+off+(nt.n-1)*7;const mdays=new Date(y,m+1,0).getDate();if(nt.last&&nt.n>=4){day=1+off+21;if(day+7<=mdays)day+=7}if(day>mdays)continue;d=ds(new Date(y,m,day))}else{const x=new Date(y,m,b0.getDate());if(x.getDate()!==b0.getDate())continue;d=ds(x)}
+   if(d>lim)break;if(d>=sd&&d>=from)out.push(d)}return out}
+ return out}
 function occ(a,b){const out=[],fw=S.f.who;for(const e of Object.values(S.events)){if(!e.sd||!e.title)continue;if(fw&&(e.who||[]).length&&!(e.who||[]).includes(fw))continue;const len=evLen(e);
   if(!e.rep||e.rep==='none'){if(e.sd<=b&&addD(e.sd,len)>=a)out.push({e,d:e.sd,end:addD(e.sd,len)});continue}
-  let d=e.sd,n=0;if(e.rep==='weekday')while([0,6].includes(pd(d).getDay()))d=addD(d,1);
-  if(e.rep==='daily'||e.rep==='weekday'){const skip=Math.floor((pd(a)-pd(d))/864e5)-len-7;if(skip>0&&e.rep==='daily'){d=addD(d,skip)}}
-  while(d<=b&&n<3000){if(e.until&&d>e.until)break;if(!(e.ex||[]).includes(d)&&addD(d,len)>=a)out.push({e,d,end:addD(d,len)});d=evNext(e,d,n);n++}}
+  for(const d of occDates(e,a,b)){if((e.ex||[]).includes(d))continue;const end=addD(d,len);if(end>=a)out.push({e,d,end})}}
  return out}
 const isAllDay=o=>o.e.allDay||o.d!==o.end;
 const evTime=o=>o.e.allDay?'終日':o.d!==o.end?`${md(o.d)} ${o.e.st||''}〜${md(o.end)} ${o.e.et||''}`:`${o.e.st||''}〜${o.e.et||''}`;
@@ -862,7 +871,7 @@ function calShift(n){const c=S.cal;S.calAnim=n>0?'L':'R';if(c==='month'){const d
 const evAt=o=>`data-ev="${esc(o.e.id)}" data-evd="${esc(o.d)}"`;
 function tkChip(t){return `<div class="chip tk${t.status==='done'?' dn2':''}" style="--c:${PRI[t.priority||3][1]}" data-open="${esc(t.id)}"><span class="bx"></span>${esc(t.title)}</div>`}
 function evChip(o,k){const ad=isAllDay(o);return `<div class="chip ev${ad?' ad':''}" style="--c:${evC(o.e)}" ${evAt(o)}>${ad?'':`<i></i><span class="tm">${esc(o.e.st||'')}</span>`}${esc(o.e.title)}</div>`}
-function agendaRows(k,evs,tks){return (evs.length||tks.length)?evs.map(o=>`<div class="agr" ${evAt(o)}><div class="agt">${isAllDay(o)?'<b>終日</b>':`<b>${esc(o.e.st||'')}</b><span>${esc(o.e.et||'')}</span>`}</div><span class="agb" style="--c:${evC(o.e)}"></span><div class="agm"><b>${esc(o.e.title)}</b><span class="sm mut">${o.e.rep&&o.e.rep!=='none'?'↻'+REP[o.e.rep]+' ・ ':''}${o.d!==o.end?esc(evTime(o))+' ・ ':''}${(o.e.who||[]).length?esc(names(o.e.who)):'全員'}${o.e.place?' ・ 📍'+esc(o.e.place):''}</span></div></div>`).join('')+tks.map(t=>`<div class="agr${t.status==='done'?' done':''}" data-open="${esc(t.id)}"><div class="agt"><b class="mut">期限</b></div><span class="agb tkb" style="--c:${PRI[t.priority||3][1]}"></span><div class="agm"><b>${esc(t.title)}</b><span class="sm mut">${stPill(t.status)} ${AS(t).length?esc(names(AS(t))):'担当なし'}</span></div></div>`).join(''):''}
+function agendaRows(k,evs,tks){return (evs.length||tks.length)?evs.map(o=>`<div class="agr" ${evAt(o)}><div class="agt">${isAllDay(o)?'<b>終日</b>':`<b>${esc(o.e.st||'')}</b><span>${esc(o.e.et||'')}</span>`}</div><span class="agb" style="--c:${evC(o.e)}"></span><div class="agm"><b>${esc(o.e.title)}</b><span class="sm mut">${o.e.rep&&o.e.rep!=='none'?'↻'+repLabel(o.e)+' ・ ':''}${o.d!==o.end?esc(evTime(o))+' ・ ':''}${(o.e.who||[]).length?esc(names(o.e.who)):'全員'}${o.e.place?' ・ 📍'+esc(o.e.place):''}</span></div></div>`).join('')+tks.map(t=>`<div class="agr${t.status==='done'?' done':''}" data-open="${esc(t.id)}"><div class="agt"><b class="mut">期限</b></div><span class="agb tkb" style="--c:${PRI[t.priority||3][1]}"></span><div class="agm"><b>${esc(t.title)}</b><span class="sm mut">${stPill(t.status)} ${AS(t).length?esc(names(AS(t))):'担当なし'}</span></div></div>`).join(''):''}
 function grid(days,list,ts){const H=46,now=new Date(),nk=ds(now),nm=now.getHours()*60+now.getMinutes();
  const head=`<div class="tgh" style="--n:${days.length}"><div></div>${days.map(k=>{const d=pd(k),h=HOL[k];return `<button type="button" class="tgd${k===today()?' tod':''}${d.getDay()===0||h?' sun':d.getDay()===6?' sat':''}" data-gday="${k}"><span>${WD[d.getDay()]}</span><b>${d.getDate()}</b>${h?`<em>${esc(h)}</em>`:''}</button>`}).join('')}</div>`;
  const allRow=`<div class="tga" style="--n:${days.length}"><div class="tgl">終日</div>${days.map(k=>{const o=dayOcc(k,list).filter(isAllDay),t=ts.filter(x=>x.due===k);return `<div class="tgac" data-slot="${k}|">${o.map(x=>evChip(x,k)).join('')}${t.map(tkChip).join('')}</div>`}).join('')}</div>`;
@@ -886,44 +895,58 @@ function vCal(){if(S.cal==='tl')S.cal='month';$$('[data-cal]').forEach(b=>b.clas
   html=(out||`<div class="empty">これから${LN}日の予定はありません。「＋ 予定」から追加できます。</div>`)+(LN<365?`<button type="button" class="agmore" data-agmore>さらに先を見る（${LN}日先まで表示中）</button>`:'')}
  const cw=$('#cal');cw.innerHTML=html;cw.style.transform='';cw.classList.remove('sl','sr');if(S.calAnim){void cw.offsetWidth;cw.classList.add(S.calAnim==='L'?'sl':'sr');S.calAnim=''}
  const sc=$('#tgs');if(sc&&!sc.dataset.done){sc.scrollTop=S.calScroll??(7.5*46);sc.dataset.done=1;sc.addEventListener('scroll',()=>S.calScroll=sc.scrollTop,{passive:true})}}
-function openEvent(id,pre){const ex=id?S.events[id]:null,o=ex?{...ex}:{title:'',allDay:false,sd:S.calDay||today(),st:'',et:'',ed:'',rep:'none',until:'',color:EVC[0][0],who:[],place:'',memo:'',...(pre||{})};
+function openEvent(id,pre,occD){const ex=id?S.events[id]:null,o=ex?{...ex}:{title:'',allDay:false,sd:S.calDay||today(),st:'',et:'',ed:'',rep:'none',until:'',color:EVC[0][0],who:[],place:'',memo:'',...(pre||{})};
  if(!o.st){const h=Math.min(22,new Date().getHours()+1);o.st=pad(o.sd===today()?h:10)+':00'}if(!o.et){const m=Math.min(23*60+59,tmin(o.st)+60);o.et=pad(Math.floor(m/60))+':'+pad(m%60)}if(!o.ed)o.ed=o.sd;
  const w=document.createElement('div');w.className='dlg';const mem=Object.entries(S.members);
- w.innerHTML=`<form class="evf"><h3>${ex?'予定を編集':'予定を追加'}</h3>${ex?`<p class="sm mut" style="margin:-6px 0 0">作成：${esc(mname(ex.by))}${ex.rep&&ex.rep!=='none'?' ・ 繰り返しの予定（変更はすべての回に反映されます）':''}</p>`:''}
- <input name="title" required maxlength="80" placeholder="タイトル（例：ミーティング）" value="${esc(o.title)}" class="evt">
+ w.innerHTML=`<form class="evf"><h3>${ex?'予定を編集':'予定を追加'}</h3>${ex?`<p class="sm mut" style="margin:-6px 0 0">作成：${esc(mname(ex.by))}${ex.rep&&ex.rep!=='none'?' ・ ${esc(repLabel(ex))}の予定（変更はすべての回に反映されます）':''}</p>`:''}
+ <input name="title" required maxlength="80" placeholder="タイトル（例：ミーティング）" value="${esc(o.title)}" class="evt" list="evTitles" autocomplete="off"><datalist id="evTitles">${evPast().map(e=>`<option value="${esc(e.title)}">`).join('')}</datalist>${ex?'':`<div class="evsug">${evPast().slice(0,8).map(e=>`<button type="button" data-evsug="${esc(e.title)}" style="--c:${evC(e)}"><i></i>${esc(e.title)}</button>`).join('')}</div><p class="sm evnote" hidden></p>`}
  <label class="evad"><input type="checkbox" name="allDay" ${o.allDay?'checked':''}> 終日</label>
  <div class="evr"><span>開始</span><input type="date" name="sd" value="${esc(o.sd)}" required><input type="time" name="st" value="${esc(o.st)}" step="300"></div>
  <div class="evr"><span>終了</span><input type="date" name="ed" value="${esc(o.ed)}" required><input type="time" name="et" value="${esc(o.et)}" step="300"></div>
  <div class="evq">${[30,60,90,120].map(m=>`<button type="button" data-dur="${m}">${m<60?m+'分':m/60+'時間'}</button>`).join('')}</div>
  <label>繰り返し<select name="rep">${Object.entries(REP).map(([k,v])=>`<option value="${k}"${o.rep===k?' selected':''}>${v}</option>`).join('')}</select></label>
+ <div class="fld evwd"><span>繰り返す曜日（いくつでも選べます）</span><div class="evwds">${[1,2,3,4,5,6,0].map(i=>`<button type="button" data-wd="${i}" class="${i===0?'sun':i===6?'sat':''}">${WD[i]}</button>`).join('')}</div></div>
+ <p class="sm mut evrl"></p>
  <label class="evu"${o.rep&&o.rep!=='none'?'':' hidden'}>繰り返しの終わり（空なら無期限）<input type="date" name="until" value="${esc(o.until||'')}"></label>
  <div class="fld"><span>色</span><div class="evcs">${EVC.map(([c,n])=>`<label title="${n}"><input type="radio" name="color" value="${c}"${o.color===c?' checked':''}><i style="background:${c}"></i></label>`).join('')}</div></div>
  ${mem.length?`<div class="fld"><span>参加する人（選ばなければ全員）</span><div class="chips evwho">${mem.map(([i,m])=>`<button type="button" data-ew="${esc(i)}" class="${(o.who||[]).includes(i)?'on':''}" style="--c:${esc(m.color||'#8892aa')}">${av(i)}${esc(m.name)}</button>`).join('')}</div></div>`:''}
  <label>場所<input name="place" maxlength="80" value="${esc(o.place||'')}" placeholder="例：渋谷のカフェ / Zoom"></label>
  <label>メモ<textarea name="memo" rows="3" maxlength="2000">${esc(o.memo||'')}</textarea></label>
- <div class="bt">${ex?`<button type="button" class="danger" data-evdel>削除</button><button type="button" data-evics>📅 スマホのカレンダーへ</button>`:''}<span style="flex:1"></span><button type="button" data-c>キャンセル</button><button class="pri">${ex?'保存':'追加'}</button></div></form>`;
+ <div class="bt">${ex&&ex.rep&&ex.rep!=='none'&&occD?`<button type="button" class="danger" data-evdel1>${md(occD)}の回だけ削除</button>`:''}${ex?`<button type="button" class="danger" data-evdel>${ex.rep&&ex.rep!=='none'?'すべての回を削除':'削除'}</button><button type="button" data-evics>📅 スマホのカレンダーへ</button>`:''}<span style="flex:1"></span><button type="button" data-c>キャンセル</button><button class="pri">${ex?'保存':'追加'}</button></div></form>`;
  $('#dlgs').append(w);const f=w.querySelector('form'),q=n=>f.querySelector(`[name=${n}]`),who=new Set(o.who||[]);
- const sync=()=>{const ad=q('allDay').checked;q('st').hidden=q('et').hidden=ad;f.querySelector('.evq').hidden=ad;f.querySelector('.evu').hidden=q('rep').value==='none'};sync();
- q('allDay').onchange=sync;q('rep').onchange=sync;
- q('sd').addEventListener('change',()=>{const d=Math.round((pd(o.ed)-pd(o.sd))/864e5);o.sd=q('sd').value;q('ed').value=o.ed=addD(o.sd,Math.max(0,d))});q('ed').addEventListener('change',()=>{o.ed=q('ed').value});
+ const fillFrom=name=>{if(ex)return false;const e=evPast().find(x=>x.title===name.trim());if(!e)return false;q('title').value=e.title;q('allDay').checked=!!e.allDay;if(!e.allDay&&e.st){q('st').value=e.st;const L=Math.max(15,tmin(e.et)-tmin(e.st)+evLen(e)*1440);dur=L;const m=tmin(e.st)+L;q('et').value=pad(Math.floor(m%1440/60))+':'+pad(m%60);q('ed').value=addD(q('sd').value,Math.floor(m/1440))}else q('ed').value=addD(q('sd').value,evLen(e));
+  const cr=f.querySelector(`[name=color][value="${e.color||EVC[0][0]}"]`);if(cr)cr.checked=true;who.clear();(e.who||[]).forEach(i=>{if(S.members[i])who.add(i)});f.querySelectorAll('[data-ew]').forEach(b=>b.classList.toggle('on',who.has(b.dataset.ew)));q('place').value=e.place||'';if(!q('memo').value)q('memo').value=e.memo||'';
+  const nt=f.querySelector('.evnote');nt.hidden=false;nt.innerHTML=`✓ 前の「${esc(e.title)}」と同じ${e.allDay?'（終日）':`時間（${esc(e.st)}〜${esc(e.et)}）`}・色・参加者・場所を入れました。日付を選んでください。`;sync();return true};
+ q('title').addEventListener('change',()=>fillFrom(q('title').value));q('title').addEventListener('input',()=>{if(evPast().some(x=>x.title===q('title').value))fillFrom(q('title').value)});
+ let wds=new Set(o.wd&&o.wd.length?o.wd:[pd(o.sd).getDay()]);
+ const sync=()=>{const r=q('rep').value;if(!wds.size)wds.add(pd(q('sd').value).getDay());f.querySelector('.evwd').hidden=!(r==='weekly'||r==='biweekly');f.querySelectorAll('[data-wd]').forEach(b=>b.classList.toggle('on',wds.has(+b.dataset.wd)));
+  f.querySelectorAll('[name=rep] option').forEach(op=>{if(['monthly','monthlyNth','yearly'].includes(op.value))op.textContent=repLabel({rep:op.value,sd:q('sd').value||o.sd})});
+  const lb=f.querySelector('.evrl');lb.textContent=r==='none'?'':'→ '+repLabel({rep:r,sd:q('sd').value,wd:[...wds]})+(q('until').value?`（${md(q('until').value)}まで）`:'（ずっと）');
+  const ad=q('allDay').checked;q('st').hidden=q('et').hidden=ad;f.querySelector('.evq').hidden=ad;f.querySelector('.evu').hidden=q('rep').value==='none'};sync();
+ q('allDay').onchange=sync;q('rep').onchange=()=>{if(!o.wd||!o.wd.length){wds=new Set([pd(q('sd').value).getDay()])}sync()};q('until').addEventListener('change',sync);
+ q('sd').addEventListener('change',()=>{const d=Math.round((pd(o.ed)-pd(o.sd))/864e5);o.sd=q('sd').value;q('ed').value=o.ed=addD(o.sd,Math.max(0,d));if(!o.wd||!o.wd.length)wds=new Set([pd(o.sd).getDay()]);sync()});q('ed').addEventListener('change',()=>{o.ed=q('ed').value});
  let dur=Math.max(15,tmin(o.et)-tmin(o.st)+(Math.round((pd(o.ed)-pd(o.sd))/864e5))*1440);
  q('st').addEventListener('change',()=>{const m=tmin(q('st').value)+dur,dd=Math.floor(m/1440),r=m%1440;q('et').value=pad(Math.floor(r/60))+':'+pad(r%60);if(dd)q('ed').value=addD(q('sd').value,dd)});
  q('et').addEventListener('change',()=>{dur=Math.max(0,tmin(q('et').value)-tmin(q('st').value)+Math.round((pd(q('ed').value)-pd(q('sd').value))/864e5)*1440)||60});
  const close=()=>w.remove();
  w.addEventListener('click',async e=>{const t=e.target;if(t===w||t.closest('[data-c]')){close();return}
   const dr=t.closest('[data-dur]');if(dr){dur=+dr.dataset.dur;const m=tmin(q('st').value)+dur;q('et').value=pad(Math.floor(m/60)%24)+':'+pad(m%60);q('ed').value=m>=1440?addD(q('sd').value,1):q('sd').value;return}
+  const sg=t.closest('[data-evsug]');if(sg){fillFrom(sg.dataset.evsug);q('sd').focus();return}
+  const wb=t.closest('[data-wd]');if(wb){const i=+wb.dataset.wd;if(wds.has(i)&&wds.size>1)wds.delete(i);else wds.add(i);o.wd=[...wds];sync();return}
   const ew=t.closest('[data-ew]');if(ew){const i=ew.dataset.ew;who.has(i)?who.delete(i):who.add(i);ew.classList.toggle('on');return}
   if(t.closest('[data-evics]')){icsDl(ex);return}
+  if(t.closest('[data-evdel1]')){close();if(!await confirmD(`${md(occD)}の「${ex.title}」だけを削除しますか？（ほかの回は残ります）`))return;const exl=[...new Set([...(ex.ex||[]),occD])];w2('events/'+id,()=>db.doc('events/'+id).update({ex:exl,updatedAt:Date.now()})).then(()=>log(`予定「${ex.title}」の${md(occD)}の回を削除`),()=>{});return}
   if(t.closest('[data-evdel]')){close();if(!await confirmD(`予定「${ex.title}」を削除しますか？${ex.rep&&ex.rep!=='none'?'（繰り返しのすべての回が消えます）':''}`))return;w2('events/'+id,()=>db.doc('events/'+id).delete()).then(()=>log(`予定「${ex.title}」を削除`),()=>{});return}});
- f.onsubmit=e=>{e.preventDefault();const ad=q('allDay').checked,v={title:q('title').value.trim(),allDay:ad,sd:q('sd').value,ed:q('ed').value||q('sd').value,st:ad?'':q('st').value,et:ad?'':q('et').value,rep:q('rep').value,until:q('rep').value==='none'?'':q('until').value,color:(f.querySelector('[name=color]:checked')||{}).value||EVC[0][0],who:[...who],place:q('place').value.trim(),memo:q('memo').value.trim(),updatedAt:Date.now()};
-  if(!v.title){q('title').focus();return}if(v.ed<v.sd)v.ed=v.sd;if(!ad&&v.ed===v.sd&&tmin(v.et)<=tmin(v.st)){const m=Math.min(1439,tmin(v.st)+60);v.et=pad(Math.floor(m/60))+':'+pad(m%60)}
-  close();const nid2=id||nid();const when=`${md(v.sd)}${v.allDay?'（終日）':' '+v.st+'〜'}${v.rep!=='none'?' '+REP[v.rep]:''}`;
+ f.onsubmit=e=>{e.preventDefault();const ad=q('allDay').checked,v={title:q('title').value.trim(),allDay:ad,sd:q('sd').value,ed:q('ed').value||q('sd').value,st:ad?'':q('st').value,et:ad?'':q('et').value,rep:q('rep').value,wd:['weekly','biweekly'].includes(q('rep').value)?[...wds].sort():[],until:q('rep').value==='none'?'':q('until').value,color:(f.querySelector('[name=color]:checked')||{}).value||EVC[0][0],who:[...who],place:q('place').value.trim(),memo:q('memo').value.trim(),updatedAt:Date.now()};
+  if(!v.title){q('title').focus();return}if(v.ed<v.sd)v.ed=v.sd;if(v.wd.length&&!v.wd.includes(pd(v.sd).getDay())){const L=evLen(v);let d=v.sd;for(let i=0;i<7&&!v.wd.includes(pd(d).getDay());i++)d=addD(d,1);v.sd=d;v.ed=addD(d,L)}if(!ad&&v.ed===v.sd&&tmin(v.et)<=tmin(v.st)){const m=Math.min(1439,tmin(v.st)+60);v.et=pad(Math.floor(m/60))+':'+pad(m%60)}
+  close();const nid2=id||nid();const when=`${md(v.sd)}${v.allDay?'（終日）':' '+v.st+'〜'}${v.rep!=='none'?' '+repLabel(v):''}`;
   w2('events/'+nid2,()=>id?db.doc('events/'+id).update(v):db.doc('events/'+nid2).set({...v,by:S.me||'',at:Date.now()})).then(()=>{log(id?`予定「${v.title}」を変更（${when}）`:`予定「${v.title}」を追加（${when}）`);S.calDay=v.sd;S.month=v.sd.slice(0,7);render()},()=>{})};
  setTimeout(()=>{if(!ex)q('title').focus()},30)}
 const w2=(p,fn)=>w(p,fn);
-function icsDl(e){const z=s=>String(s||'').replace(/[\\;,]/g,m=>'\\'+m).replace(/\n/g,'\\n'),dt=(d,t)=>d.replace(/-/g,'')+(t?'T'+t.replace(':','')+'00':'');const R={daily:'DAILY',weekly:'WEEKLY',biweekly:'WEEKLY;INTERVAL=2',weekday:'WEEKLY;BYDAY=MO,TU,WE,TH,FR',monthly:'MONTHLY',yearly:'YEARLY'}[e.rep];
+function evPast(){const m=new Map();Object.values(S.events).filter(e=>e.title).sort((a,b)=>(b.updatedAt||b.at||0)-(a.updatedAt||a.at||0)).forEach(e=>{const k=e.title.trim();if(!m.has(k))m.set(k,{...e,n:0});m.get(k).n++});return [...m.values()].sort((a,b)=>b.n-a.n||(b.updatedAt||b.at||0)-(a.updatedAt||a.at||0))}
+function icsDl(e){const L0=[];const z=s=>String(s||'').replace(/[\\;,]/g,m=>'\\'+m).replace(/\n/g,'\\n'),dt=(d,t)=>d.replace(/-/g,'')+(t?'T'+t.replace(':','')+'00':'');const BD=['SU','MO','TU','WE','TH','FR','SA'],wl=(e.wd&&e.wd.length?e.wd:[pd(e.sd).getDay()]).map(i=>BD[i]).join(','),nt=nthOf(e.sd);const R={daily:'DAILY',weekly:'WEEKLY;BYDAY='+wl,biweekly:'WEEKLY;INTERVAL=2;BYDAY='+wl,weekday:'WEEKLY;BYDAY=MO,TU,WE,TH,FR',monthly:'MONTHLY',monthlyNth:'MONTHLY;BYDAY='+(nt.last&&nt.n>=4?'-1':nt.n)+BD[nt.w],yearly:'YEARLY'}[e.rep];if(R&&(e.ex||[]).length)L0.push(...e.ex.map(x=>e.allDay?'EXDATE;VALUE=DATE:'+dt(x):'EXDATE;TZID=Asia/Tokyo:'+dt(x,e.st)));
  const L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//teamboard//JA','BEGIN:VEVENT','UID:'+e.id+'@teamboard','DTSTAMP:'+new Date().toISOString().replace(/[-:]/g,'').slice(0,15)+'Z',e.allDay?'DTSTART;VALUE=DATE:'+dt(e.sd):'DTSTART;TZID=Asia/Tokyo:'+dt(e.sd,e.st),e.allDay?'DTEND;VALUE=DATE:'+dt(addD(e.ed||e.sd,1)):'DTEND;TZID=Asia/Tokyo:'+dt(e.ed||e.sd,e.et),'SUMMARY:'+z(e.title)];
- if(R)L.push('RRULE:FREQ='+R+(e.until?';UNTIL='+dt(e.until)+'T235959':''));if(e.place)L.push('LOCATION:'+z(e.place));if(e.memo)L.push('DESCRIPTION:'+z(e.memo));L.push('END:VEVENT','END:VCALENDAR');
+ if(R)L.push('RRULE:FREQ='+R+(e.until?';UNTIL='+dt(e.until)+'T235959':''),...L0);if(e.place)L.push('LOCATION:'+z(e.place));if(e.memo)L.push('DESCRIPTION:'+z(e.memo));L.push('END:VEVENT','END:VCALENDAR');
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([L.join('\r\n')],{type:'text/calendar'}));a.download=(e.title||'event').replace(/[\\/:*?"<>|]/g,'')+'.ics';document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000)}
 
 function fkind(f){if(f.kind==='link')return'link';const t=(f.type||'')+' '+(f.name||'').toLowerCase();if(/pdf/.test(t))return'pdf';if(/^image\//.test(f.type||'')||/\.(png|jpe?g|gif|webp|svg)$/.test(t))return'img';return'other'}
@@ -1138,7 +1161,7 @@ document.addEventListener('click',e=>{const t=e.target;
  const gt=t.closest('[data-gotopic]');if(gt){S.topic=gt.dataset.gotopic;closeTask();if(S.view!=='talk')location.hash='talk';else render();return}
  const nt=t.closest('[data-note]');if(nt){if(nDirty)saveNote();S.note=nt.dataset.note;nDirty=false;if(S.view!=='notes')location.hash='notes';else render();return}
  const ad=t.closest('[data-addday]');if(ad){openAdd({due:ad.dataset.addday});return}
- const evx=t.closest('[data-ev]');if(evx){e.stopPropagation();if(S.swiped&&Date.now()-S.swiped<400)return;openEvent(evx.dataset.ev);return}
+ const evx=t.closest('[data-ev]');if(evx){e.stopPropagation();if(S.swiped&&Date.now()-S.swiped<400)return;openEvent(evx.dataset.ev,null,evx.dataset.evd);return}
  if(t.closest('[data-agmore]')){S.agN=(S.agN||30)+60;render();return}
  const ea=t.closest('[data-evadd]');if(ea){openEvent(null,{sd:ea.dataset.evadd});return}
  const gd=t.closest('[data-gday]');if(gd){S.calDay=gd.dataset.gday;S.month=S.calDay.slice(0,7);S.cal='day';render();return}
